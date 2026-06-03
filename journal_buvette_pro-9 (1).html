@@ -1,0 +1,2943 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Buvette Pro — Journal de Vente</title>
+<style>
+:root {
+  --bg: #07080a;
+  --bg2: #0e1015;
+  --bg3: #151820;
+  --bg4: #1c2028;
+  --border: rgba(99,179,237,0.10);
+  --border2: rgba(99,179,237,0.22);
+  --gold: #f6c90e;
+  --gold2: #ffe066;
+  --gold-dim: rgba(246,201,14,0.13);
+  --blue: #63b3ed;
+  --blue2: #90cdf4;
+  --blue-dim: rgba(99,179,237,0.10);
+  --green: #48bb78;
+  --green-dim: rgba(72,187,120,0.13);
+  --red: #fc8181;
+  --red-dim: rgba(252,129,129,0.13);
+  --orange: #f6ad55;
+  --orange-dim: rgba(246,173,85,0.13);
+  --text: #b8c4d8;
+  --text2: #606a7e;
+  --text3: #3a4255;
+  --cream: #e8efff;
+  --radius: 12px;
+  --radius2: 8px;
+  --shadow: 0 8px 32px rgba(0,0,0,0.6);
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+
+body {
+  font-family: 'Segoe UI', system-ui, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  font-size: 14px;
+}
+
+/* ─── SCROLLBAR ─── */
+::-webkit-scrollbar { width:5px; height:5px; }
+::-webkit-scrollbar-track { background: var(--bg2); }
+::-webkit-scrollbar-thumb { background: var(--border2); border-radius:3px; }
+
+/* ══════════════════════════════════════
+   LOGIN SCREEN
+══════════════════════════════════════ */
+#loginScreen {
+  position: fixed;
+  inset: 0;
+  background: var(--bg);
+  background-image:
+    radial-gradient(ellipse at 20% 20%, rgba(246,201,14,0.06) 0%, transparent 50%),
+    radial-gradient(ellipse at 80% 80%, rgba(99,179,237,0.05) 0%, transparent 50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  padding: 20px;
+}
+
+.login-box {
+  background: var(--bg2);
+  border: 1px solid rgba(246,201,14,0.2);
+  border-radius: 20px;
+  padding: 40px 36px;
+  width: 100%;
+  max-width: 400px;
+  box-shadow: 0 32px 80px rgba(0,0,0,0.7), 0 0 0 1px rgba(246,201,14,0.05);
+  animation: loginIn .4s cubic-bezier(.34,1.56,.64,1);
+}
+
+@keyframes loginIn {
+  from { transform: scale(.9) translateY(20px); opacity: 0; }
+  to { transform: scale(1) translateY(0); opacity: 1; }
+}
+
+.login-logo {
+  width: 72px; height: 72px;
+  background: linear-gradient(135deg, var(--gold), var(--gold2));
+  border-radius: 18px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 34px;
+  margin: 0 auto 20px;
+  box-shadow: 0 8px 24px rgba(246,201,14,0.3);
+}
+
+.login-title {
+  text-align: center;
+  font-size: 26px;
+  font-weight: 800;
+  color: var(--gold);
+  letter-spacing: .5px;
+  margin-bottom: 4px;
+}
+
+.login-sub {
+  text-align: center;
+  font-size: 13px;
+  color: var(--text2);
+  margin-bottom: 32px;
+  letter-spacing: .3px;
+}
+
+.login-form { display: flex; flex-direction: column; gap: 14px; }
+
+.login-input-wrap {
+  position: relative;
+}
+
+.login-input-wrap .login-icon {
+  position: absolute;
+  left: 14px; top: 50%;
+  transform: translateY(-50%);
+  font-size: 16px;
+  pointer-events: none;
+}
+
+.login-input {
+  width: 100%;
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  color: var(--cream);
+  font-family: inherit;
+  font-size: 15px;
+  padding: 13px 14px 13px 42px;
+  outline: none;
+  transition: all .2s;
+}
+
+.login-input:focus {
+  border-color: var(--gold);
+  box-shadow: 0 0 0 3px rgba(246,201,14,0.1);
+}
+
+.login-input::placeholder { color: var(--text3); }
+
+.login-btn {
+  width: 100%;
+  padding: 14px;
+  background: linear-gradient(135deg, var(--gold), var(--gold2));
+  border: none;
+  border-radius: 10px;
+  color: #000;
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: all .2s;
+  margin-top: 4px;
+  letter-spacing: .3px;
+}
+
+.login-btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 8px 24px rgba(246,201,14,0.35);
+}
+
+.login-btn:active { transform: translateY(0); }
+
+.login-error {
+  text-align: center;
+  color: var(--red);
+  font-size: 13px;
+  font-weight: 500;
+  display: none;
+  padding: 8px;
+  background: var(--red-dim);
+  border-radius: 8px;
+  border: 1px solid rgba(252,129,129,0.2);
+}
+
+.login-hint {
+  text-align: center;
+  color: var(--text2);
+  font-size: 11px;
+  margin-top: 16px;
+}
+
+/* ══════════════════════════════════════
+   RECEIPT MODAL
+══════════════════════════════════════ */
+#receiptModal {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.85);
+  backdrop-filter: blur(6px);
+  z-index: 300;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+#receiptModal.open { display: flex; }
+
+.receipt-paper {
+  background: #fff;
+  color: #111;
+  width: 320px;
+  max-width: 100%;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 24px 80px rgba(0,0,0,0.8);
+  animation: modalIn .25s ease;
+  max-height: 90vh;
+  overflow-y: auto;
+}
+
+.receipt-header {
+  background: #111;
+  color: #fff;
+  padding: 20px;
+  text-align: center;
+}
+
+.receipt-logo { font-size: 32px; margin-bottom: 6px; }
+.receipt-buvette-name { font-size: 18px; font-weight: 800; letter-spacing: 1px; }
+.receipt-sub { font-size: 11px; color: #aaa; margin-top: 2px; letter-spacing: .5px; }
+
+.receipt-body { padding: 16px 20px; }
+
+.receipt-info {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  color: #555;
+  margin-bottom: 12px;
+  padding-bottom: 10px;
+  border-bottom: 1px dashed #ddd;
+}
+
+.receipt-num {
+  font-size: 13px;
+  font-weight: 700;
+  color: #111;
+  background: #f5f5f5;
+  padding: 4px 10px;
+  border-radius: 6px;
+  display: inline-block;
+  margin-bottom: 12px;
+}
+
+.receipt-items { margin-bottom: 12px; }
+
+.receipt-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 6px 0;
+  border-bottom: 1px solid #f0f0f0;
+  font-size: 13px;
+}
+
+.receipt-item:last-child { border-bottom: none; }
+
+.receipt-item-name { color: #222; font-weight: 500; }
+.receipt-item-qty { color: #888; font-size: 12px; margin-left: 4px; }
+.receipt-item-price { font-weight: 700; color: #111; }
+
+.receipt-total {
+  background: #111;
+  color: #fff;
+  padding: 12px 16px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-radius: 8px;
+  margin: 12px 0;
+}
+
+.receipt-total-label { font-size: 13px; font-weight: 600; }
+.receipt-total-amount { font-size: 20px; font-weight: 900; color: var(--gold); }
+
+.receipt-obs {
+  font-size: 12px;
+  color: #666;
+  text-align: center;
+  padding: 6px;
+  background: #fafafa;
+  border-radius: 6px;
+  margin-bottom: 10px;
+}
+
+.receipt-footer {
+  text-align: center;
+  padding: 12px 20px 16px;
+  border-top: 1px dashed #ddd;
+}
+
+.receipt-footer-text {
+  font-size: 11px;
+  color: #aaa;
+  margin-bottom: 4px;
+}
+
+.receipt-sig {
+  font-size: 12px;
+  color: #555;
+  margin-top: 8px;
+}
+
+.receipt-actions {
+  display: flex;
+  gap: 10px;
+  padding: 0 20px 16px;
+}
+
+@media print {
+  body > *:not(#receiptModal) { display: none !important; }
+  #receiptModal { display: flex !important; background: white; }
+  .receipt-actions { display: none !important; }
+  .receipt-paper { box-shadow: none; border-radius: 0; max-height: none; }
+}
+
+
+/* ─── TOPBAR ─── */
+#topbar {
+  background: var(--bg2);
+  border-bottom: 1px solid var(--border);
+  padding: 0 20px;
+  height: 60px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  gap: 12px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.brand-logo {
+  width: 36px; height: 36px;
+  background: linear-gradient(135deg, var(--gold), var(--gold2));
+  border-radius: 9px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px;
+}
+
+.brand-name {
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--gold);
+  letter-spacing: .3px;
+}
+
+.brand-date {
+  font-size: 11px;
+  color: var(--text2);
+  letter-spacing: .5px;
+}
+
+.topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* ─── BUTTONS ─── */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 7px 14px;
+  border-radius: var(--radius2);
+  border: none;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 600;
+  font-family: inherit;
+  transition: all .18s;
+  white-space: nowrap;
+}
+
+.btn-gold { background: var(--gold); color: #000; }
+.btn-gold:hover { background: var(--gold2); transform: translateY(-1px); }
+
+.btn-blue { background: var(--blue-dim); color: var(--blue2); border: 1px solid rgba(99,179,237,0.25); }
+.btn-blue:hover { background: rgba(99,179,237,0.22); }
+
+.btn-green { background: var(--green-dim); color: var(--green); border: 1px solid rgba(72,187,120,0.25); }
+.btn-green:hover { background: rgba(72,187,120,0.25); }
+
+.btn-red { background: var(--red-dim); color: var(--red); border: 1px solid rgba(252,129,129,0.25); }
+.btn-red:hover { background: rgba(252,129,129,0.25); }
+
+.btn-ghost { background: transparent; color: var(--text2); border: 1px solid var(--border); }
+.btn-ghost:hover { border-color: var(--border2); color: var(--text); }
+
+.btn-sm { padding: 4px 10px; font-size: 12px; }
+.btn-xs { padding: 3px 8px; font-size: 11px; }
+
+/* ─── KPI CARDS ─── */
+#kpi-bar {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 12px;
+  padding: 16px 20px;
+  background: var(--bg2);
+  border-bottom: 1px solid var(--border);
+}
+
+.kpi {
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  position: relative;
+  overflow: hidden;
+  transition: border-color .2s;
+}
+
+.kpi:hover { border-color: var(--border2); }
+
+.kpi::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0; height: 3px;
+}
+
+.kpi-gold::before { background: linear-gradient(90deg, var(--gold), var(--gold2)); }
+.kpi-blue::before { background: linear-gradient(90deg, #2b6cb0, var(--blue)); }
+.kpi-green::before { background: linear-gradient(90deg, #276749, var(--green)); }
+.kpi-orange::before { background: linear-gradient(90deg, #c05621, var(--orange)); }
+.kpi-red::before { background: linear-gradient(90deg, #c53030, var(--red)); }
+
+.kpi-label {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  color: var(--text2);
+  margin-bottom: 8px;
+}
+
+.kpi-value {
+  font-size: 22px;
+  font-weight: 800;
+  line-height: 1;
+  margin-bottom: 4px;
+}
+
+.kpi-gold .kpi-value { color: var(--gold); }
+.kpi-blue .kpi-value { color: var(--blue2); }
+.kpi-green .kpi-value { color: var(--green); }
+.kpi-orange .kpi-value { color: var(--orange); }
+.kpi-red .kpi-value { color: var(--red); }
+
+.kpi-sub {
+  font-size: 11px;
+  color: var(--text2);
+  line-height: 1.4;
+}
+
+/* ─── TABS ─── */
+#tabs-bar {
+  background: var(--bg2);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  overflow-x: auto;
+  padding: 0 16px;
+  gap: 2px;
+}
+
+.tab-btn {
+  padding: 12px 16px;
+  background: transparent;
+  border: none;
+  border-bottom: 2px solid transparent;
+  color: var(--text2);
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+  transition: all .15s;
+}
+
+.tab-btn:hover { color: var(--text); }
+.tab-btn.active { color: var(--gold); border-bottom-color: var(--gold); font-weight: 700; }
+
+/* ─── TAB CONTENT ─── */
+.tab-content { display: none; padding: 20px; }
+.tab-content.active { display: block; }
+
+/* ─── SECTION TITLE ─── */
+.sec-title {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--cream);
+  margin-bottom: 14px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.sec-title .bar {
+  display: inline-block;
+  width: 3px; height: 18px;
+  background: var(--gold);
+  border-radius: 2px;
+}
+
+/* ─── TABLE ─── */
+.table-wrap {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.table-toolbar {
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+thead tr { background: rgba(99,179,237,0.05); }
+
+th {
+  padding: 10px 14px;
+  text-align: left;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1.2px;
+  color: var(--blue);
+  border-bottom: 1px solid var(--border);
+}
+
+th.c { text-align: center; }
+th.r { text-align: right; }
+
+tbody tr {
+  border-bottom: 1px solid rgba(99,179,237,0.05);
+  transition: background .12s;
+}
+
+tbody tr:hover { background: rgba(99,179,237,0.04); }
+tbody tr:last-child { border-bottom: none; }
+
+td {
+  padding: 10px 14px;
+  color: var(--text);
+  vertical-align: middle;
+}
+
+td.c { text-align: center; }
+td.r { text-align: right; }
+
+tfoot tr { background: rgba(246,201,14,0.05); border-top: 1px solid var(--border); }
+tfoot td {
+  padding: 12px 14px;
+  font-weight: 700;
+  color: var(--gold);
+  font-size: 15px;
+}
+
+/* ─── QTY CTRL ─── */
+.qty-ctrl {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  justify-content: center;
+}
+
+.q-btn {
+  width: 26px; height: 26px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--bg3);
+  color: var(--text);
+  cursor: pointer;
+  font-size: 15px;
+  font-weight: 700;
+  display: flex; align-items: center; justify-content: center;
+  transition: all .12s;
+  line-height: 1;
+}
+
+.q-btn:hover { border-color: var(--gold); color: var(--gold); background: var(--gold-dim); }
+.q-btn.minus:hover { border-color: var(--red); color: var(--red); background: var(--red-dim); }
+
+.q-input {
+  width: 52px;
+  text-align: center;
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  color: var(--cream);
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  padding: 3px 6px;
+  outline: none;
+}
+
+.q-input:focus { border-color: var(--gold); box-shadow: 0 0 0 2px var(--gold-dim); }
+
+/* ─── BADGES ─── */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 8px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.badge-ok { background: var(--green-dim); color: var(--green); }
+.badge-warn { background: var(--orange-dim); color: var(--orange); }
+.badge-low { background: var(--red-dim); color: var(--red); }
+.badge-paid { background: var(--green-dim); color: var(--green); }
+.badge-unpaid { background: var(--red-dim); color: var(--red); }
+.badge-blue { background: var(--blue-dim); color: var(--blue2); }
+.badge-gold { background: var(--gold-dim); color: var(--gold); }
+
+/* ─── SEARCH INPUT ─── */
+.search-input {
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius2);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 13px;
+  padding: 7px 12px;
+  outline: none;
+  min-width: 180px;
+}
+
+.search-input:focus { border-color: var(--blue); }
+.search-input::placeholder { color: var(--text3); }
+
+/* ─── FORM CONTROLS ─── */
+input[type="text"], input[type="number"], input[type="date"], input[type="time"], select, textarea {
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius2);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 13px;
+  padding: 8px 12px;
+  outline: none;
+  transition: border-color .15s;
+  width: 100%;
+}
+
+input:focus, select:focus, textarea:focus {
+  border-color: var(--blue);
+  box-shadow: 0 0 0 2px rgba(99,179,237,0.1);
+}
+
+select option { background: var(--bg3); }
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.form-label {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: var(--text2);
+}
+
+.form-row {
+  display: grid;
+  gap: 12px;
+}
+
+.form-row-2 { grid-template-columns: 1fr 1fr; }
+.form-row-3 { grid-template-columns: 1fr 1fr 1fr; }
+.form-row-4 { grid-template-columns: 1fr 1fr 1fr 1fr; }
+
+/* ─── CARD ─── */
+.card {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 18px;
+}
+
+.card-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--blue2);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  margin-bottom: 14px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+  /* ─── SCANNER ─── */
+  .scanner-container {
+    position: relative;
+    width: 100%;
+    max-width: 400px;
+    margin: 0 auto;
+    aspect-ratio: 3/4;
+    background: #000;
+    border-radius: 12px;
+    overflow: hidden;
+    border: 2px solid var(--border2);
+  }
+  #scannerVideo {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .scanner-overlay {
+    position: absolute;
+    inset: 0;
+    border: 2px solid transparent;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+  }
+  .scanner-frame {
+    width: 70%;
+    height: 50%;
+    border: 2px solid var(--gold);
+    border-radius: 20px;
+    position: relative;
+    box-shadow: 0 0 0 1000px rgba(0,0,0,0.5);
+  }
+  .scanner-line {
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: var(--gold);
+    box-shadow: 0 0 15px var(--gold);
+    animation: scanLine 2s linear infinite;
+  }
+  @keyframes scanLine {
+    0% { top: 0; }
+    50% { top: 100%; }
+    100% { top: 0; }
+  }
+  .scan-result-pop {
+    position: absolute;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--bg2);
+    padding: 10px 20px;
+    border-radius: 30px;
+    border: 1px solid var(--gold);
+    color: var(--gold);
+    font-weight: 700;
+    display: none;
+    animation: popIn .3s ease;
+  }
+
+  /* ─── MODAL ─── */
+  .modal-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.8);
+  backdrop-filter: blur(4px);
+  z-index: 200;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.modal-overlay.open { display: flex; }
+
+.modal {
+  background: var(--bg2);
+  border: 1px solid var(--border2);
+  border-radius: 16px;
+  width: 560px;
+  max-width: 100%;
+  max-height: 90vh;
+  overflow-y: auto;
+  box-shadow: 0 24px 64px rgba(0,0,0,0.7);
+  animation: modalIn .22s ease;
+}
+
+@keyframes modalIn {
+  from { transform: scale(.95) translateY(10px); opacity: 0; }
+  to { transform: scale(1) translateY(0); opacity: 1; }
+}
+
+.modal-head {
+  padding: 20px 22px 16px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.modal-title { font-size: 17px; font-weight: 700; color: var(--cream); }
+
+.modal-close {
+  width: 28px; height: 28px;
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  color: var(--text2);
+  font-size: 15px;
+  transition: all .12s;
+}
+
+.modal-close:hover { color: var(--red); border-color: var(--red); }
+
+.modal-body { padding: 20px 22px; }
+.modal-foot {
+  padding: 14px 22px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+/* ─── TOAST ─── */
+#toast {
+  position: fixed;
+  bottom: 24px; right: 24px;
+  background: var(--bg3);
+  border: 1px solid var(--border2);
+  border-radius: var(--radius);
+  padding: 12px 18px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--cream);
+  box-shadow: var(--shadow);
+  z-index: 500;
+  transform: translateY(80px);
+  opacity: 0;
+  transition: all .3s cubic-bezier(.34,1.56,.64,1);
+  pointer-events: none;
+  max-width: 340px;
+}
+
+#toast.show { transform: translateY(0); opacity: 1; }
+#toast.t-green { border-color: rgba(72,187,120,.4); }
+#toast.t-gold { border-color: rgba(246,201,14,.4); }
+#toast.t-red { border-color: rgba(252,129,129,.4); }
+
+/* ─── PROGRESS BAR ─── */
+.progress-bar {
+  height: 6px;
+  background: var(--bg4);
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  border-radius: 3px;
+  transition: width .4s ease;
+}
+
+/* ─── TICKET CARD ─── */
+.ticket-card {
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  margin-bottom: 10px;
+  overflow: hidden;
+  transition: border-color .15s;
+}
+
+.ticket-card:hover { border-color: var(--border2); }
+
+.ticket-head {
+  padding: 10px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  border-bottom: 1px solid var(--border);
+}
+
+.ticket-head-gold { background: rgba(246,201,14,0.06); }
+.ticket-head-red { background: rgba(252,129,129,0.06); }
+
+.ticket-body { padding: 10px 14px; }
+
+.sale-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 7px 12px;
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  margin-bottom: 6px;
+  gap: 8px;
+}
+
+.sale-row.unpaid { border-color: rgba(252,129,129,0.3); background: rgba(252,129,129,0.04); }
+
+/* ─── RAPPORT ─── */
+.rapport-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.rapport-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 0;
+  border-bottom: 1px solid rgba(99,179,237,0.06);
+}
+
+.rapport-row:last-child { border-bottom: none; }
+
+/* ─── STOCK RECAP ─── */
+.stock-bloc {
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px;
+  margin-bottom: 10px;
+}
+
+.stock-bloc-title {
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: var(--blue2);
+  margin-bottom: 10px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.stock-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 0;
+  border-bottom: 1px solid rgba(99,179,237,0.04);
+  font-size: 13px;
+  gap: 8px;
+}
+
+.stock-row:last-child { border-bottom: none; }
+
+/* ─── HISTORY ─── */
+.hist-item {
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  margin-bottom: 8px;
+  overflow: hidden;
+}
+
+.hist-head {
+  padding: 12px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  cursor: pointer;
+  transition: background .12s;
+}
+
+.hist-head:hover { background: rgba(99,179,237,0.04); }
+
+.hist-body {
+  display: none;
+  padding: 14px 16px;
+  border-top: 1px solid var(--border);
+}
+
+.hist-body.open { display: block; }
+
+/* ─── PRINT ─── */
+@media print {
+  #topbar, #tabs-bar, #toast, .modal-overlay,
+  .btn, .q-btn, .table-toolbar .btn,
+  .no-print { display: none !important; }
+  body { background: white; color: black; }
+  .tab-content { display: block !important; }
+  .tab-content:not(#tab-ventes) { display: none !important; }
+  #tab-ventes { display: block !important; padding: 0; }
+  .table-wrap { border: 1px solid #ccc; }
+  th { color: #333; }
+  td { color: #111; }
+  #kpi-bar { background: white; border: 1px solid #ccc; border-radius: 4px; }
+  .kpi { background: #f9f9f9; }
+  .kpi-value { color: #111; }
+}
+
+/* ─── RESPONSIVE ─── */
+@media (max-width: 900px) {
+  #kpi-bar { grid-template-columns: repeat(2, 1fr); }
+  .rapport-grid { grid-template-columns: 1fr; }
+  .form-row-4 { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 600px) {
+  #kpi-bar { grid-template-columns: 1fr 1fr; }
+  .form-row-3 { grid-template-columns: 1fr 1fr; }
+  .form-row-2 { grid-template-columns: 1fr; }
+  #topbar { flex-wrap: wrap; height: auto; padding: 10px; }
+}
+
+/* util */
+.mt8 { margin-top: 8px; }
+.mt12 { margin-top: 12px; }
+.mt16 { margin-top: 16px; }
+.mt20 { margin-top: 20px; }
+.flex { display: flex; align-items: center; gap: 8px; }
+.flex-between { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.w100 { width: 100%; }
+.bold { font-weight: 700; }
+.gold { color: var(--gold); }
+.cream { color: var(--cream); }
+.dim { color: var(--text2); }
+.green { color: var(--green); }
+.red { color: var(--red); }
+.orange { color: var(--orange); }
+.blue { color: var(--blue2); }
+.small { font-size: 12px; }
+.big { font-size: 18px; font-weight: 800; }
+.divider { border: none; border-top: 1px solid var(--border); margin: 14px 0; }
+.text-center { text-align: center; }
+.icon-btn {
+  width: 28px; height: 28px;
+  border-radius: 7px;
+  border: 1px solid var(--border);
+  background: var(--bg3);
+  color: var(--text2);
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 13px;
+  transition: all .12s;
+  flex-shrink: 0;
+}
+.icon-btn:hover { color: var(--cream); border-color: var(--border2); }
+.icon-btn.del:hover { color: var(--red); border-color: rgba(252,129,129,.4); }
+.icon-btn.edit:hover { color: var(--gold); border-color: rgba(246,201,14,.4); }
+
+#print-btn-stock { display: none; }
+@media print { #print-stock-content { display: block !important; } }
+</style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════
+     LOGIN SCREEN
+══════════════════════════════════════ -->
+<div id="loginScreen">
+  <div class="login-box">
+    <div class="login-logo">🍺</div>
+    <div class="login-title">Buvette Pro</div>
+    <div class="login-sub">Journal de Vente — Connexion</div>
+    <div class="login-form">
+      <div class="login-input-wrap">
+        <span class="login-icon">🏪</span>
+        <input class="login-input" id="loginNom" type="text" placeholder="Nom de votre buvette" onkeydown="if(event.key==='Enter')document.getElementById('loginCode').focus()">
+      </div>
+      <div class="login-input-wrap">
+        <span class="login-icon">🔑</span>
+        <input class="login-input" id="loginCode" type="password" placeholder="Code secret (défaut: 1234)" maxlength="6" onkeydown="if(event.key==='Enter')seConnecter()">
+      </div>
+      <div class="login-error" id="loginError">Code incorrect. Réessayez.</div>
+      <button class="login-btn" onclick="seConnecter()">🚀 Accéder au Journal</button>
+    </div>
+    <div class="login-hint">Code par défaut : <strong>1234</strong> — Modifiable dans Paramètres</div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     RECEIPT MODAL
+══════════════════════════════════════ -->
+<div id="receiptModal">
+  <div style="display:flex;flex-direction:column;gap:10px;align-items:center;width:100%;max-width:340px;">
+    <div class="receipt-paper" id="receiptContent"></div>
+    <div class="receipt-actions" style="width:100%;max-width:320px;">
+      <button class="btn btn-ghost" style="flex:1;justify-content:center;" onclick="closeReceipt()">✕ Fermer</button>
+      <button class="btn btn-gold" style="flex:1;justify-content:center;" onclick="imprimerRecu()">🖨️ Imprimer</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     TOPBAR
+══════════════════════════════════════ -->
+<div id="topbar">
+  <div class="brand">
+    <div class="brand-logo">🍺</div>
+    <div>
+      <div class="brand-name" id="buvetteName">Ma Buvette</div>
+      <div class="brand-date" id="todayDate">—</div>
+    </div>
+  </div>
+  <div class="topbar-actions">
+    <button class="btn btn-ghost btn-sm" onclick="seDeconnecter()">🔒 Déconnexion</button>
+    <button class="btn btn-ghost btn-sm" onclick="openTab('tab-params')">⚙️ Params</button>
+    <button class="btn btn-ghost btn-sm" onclick="importData()">📥 Import</button>
+    <button class="btn btn-blue btn-sm" onclick="exportData()">📦 Export</button>
+    <button class="btn btn-ghost btn-sm" onclick="window.print()">🖨️</button>
+    <button class="btn btn-ghost btn-sm" onclick="sauvegarder()">💾 Sauver</button>
+    <button class="btn btn-gold btn-sm" onclick="ouvrirNouveauJour()">📅 Nouveau Jour</button>
+  </div>
+</div>
+
+<!-- ─── KPI ─── -->
+<div id="kpi-bar">
+  <div class="kpi kpi-gold">
+    <div class="kpi-label">Total du Jour</div>
+    <div class="kpi-value" id="kpiTotal">0</div>
+    <div class="kpi-sub">FCFA</div>
+  </div>
+  <div class="kpi kpi-blue">
+    <div class="kpi-label">Stock Restant</div>
+    <div class="kpi-value" id="kpiStock">0</div>
+    <div class="kpi-sub" id="kpiStockSub">unités</div>
+  </div>
+  <div class="kpi kpi-green">
+    <div class="kpi-label">Appros du Jour</div>
+    <div class="kpi-value" id="kpiAppro">0</div>
+    <div class="kpi-sub" id="kpiApproSub">conditionnements</div>
+  </div>
+  <div class="kpi kpi-orange">
+    <div class="kpi-label">Meilleure Vente</div>
+    <div class="kpi-value" id="kpiBest" style="font-size:14px;">—</div>
+    <div class="kpi-sub" id="kpiBestSub">—</div>
+  </div>
+  <div class="kpi kpi-red">
+    <div class="kpi-label">Stock Critique</div>
+    <div class="kpi-value" id="kpiCritique">0</div>
+    <div class="kpi-sub">articles en alerte</div>
+  </div>
+</div>
+
+<!-- ─── TABS ─── -->
+<div id="tabs-bar">
+  <button class="tab-btn active" data-tab="tab-ventes" onclick="openTab('tab-ventes')">🛒 Ventes</button>
+  <button class="tab-btn" data-tab="tab-ticket" onclick="openTab('tab-ticket')">🧾 Ticket</button>
+  <button class="tab-btn" data-tab="tab-appro" onclick="openTab('tab-appro')">📦 Appro</button>
+  <button class="tab-btn" data-tab="tab-pertes" onclick="openTab('tab-pertes')">🗑️ Pertes</button>
+  <button class="tab-btn" data-tab="tab-rapport" onclick="openTab('tab-rapport')">📊 Rapport</button>
+  <button class="tab-btn" data-tab="tab-historique" onclick="openTab('tab-historique')">📁 Historique</button>
+  <button class="tab-btn" data-tab="tab-params" onclick="openTab('tab-params')">⚙️ Paramètres</button>
+</div>
+
+<!-- ═══════════════ ONGLET VENTES ═══════════════ -->
+<div id="tab-ventes" class="tab-content active">
+  <div class="table-wrap">
+    <div class="table-toolbar">
+      <input class="search-input" id="searchVentes" placeholder="🔍 Rechercher une boisson..." oninput="renderVentes()" style="flex:1;max-width:280px;">
+      <button class="btn btn-ghost btn-sm" data-filter="all" onclick="setFilter('all',this)">Tout</button>
+      <button class="btn btn-ghost btn-sm" data-filter="vendu" onclick="setFilter('vendu',this)">Vendus</button>
+      <button class="btn btn-ghost btn-sm" data-filter="warn" onclick="setFilter('warn',this)">⚠️ Faible</button>
+      <button class="btn btn-ghost btn-sm" data-filter="empty" onclick="setFilter('empty',this)">🔴 Épuisé</button>
+      <div style="flex:1"></div>
+      <button class="btn btn-gold btn-sm" onclick="openScanner()">📷 Scanner</button>
+      <button class="btn btn-blue btn-sm" onclick="openModal('modalCommande')">🎫 Commande</button>
+      <button class="btn btn-green btn-sm" onclick="openTab('tab-appro')">📦 Appro</button>
+      <button class="btn btn-ghost btn-sm" onclick="viderVentes()">↺ Vider</button>
+    </div>
+    <table>
+      <thead>
+        <tr>
+          <th>Boisson + Stock</th>
+          <th class="c">Prix unit.</th>
+          <th class="c" style="min-width:150px">Qté vendue</th>
+          <th class="r">Total</th>
+        </tr>
+      </thead>
+      <tbody id="tbodyVentes"></tbody>
+      <tfoot>
+        <tr>
+          <td colspan="3">TOTAL DU JOUR</td>
+          <td class="r" id="tfoot-total">0 FCFA</td>
+        </tr>
+      </tfoot>
+    </table>
+  </div>
+
+  <!-- RECAP STOCK -->
+  <div style="margin-top:20px;">
+    <div class="flex-between" style="margin-bottom:12px;">
+      <div class="sec-title"><span class="bar"></span>Récapitulatif Stock</div>
+      <button class="btn btn-ghost btn-sm" onclick="printStockRecap()">🖨️ Imprimer stock</button>
+    </div>
+    <div id="stockRecapBlocs"></div>
+  </div>
+</div>
+
+<!-- ═══════════════ ONGLET TICKET ═══════════════ -->
+<div id="tab-ticket" class="tab-content">
+  <div class="flex-between" style="margin-bottom:14px;">
+    <div class="sec-title"><span class="bar"></span>Tickets & Commandes</div>
+    <div class="flex">
+      <button class="btn btn-gold btn-sm" onclick="openModal('modalCommande')">🎫 Nouvelle Commande</button>
+      <button class="btn btn-ghost btn-sm" onclick="viderTickets()">↺ Vider</button>
+    </div>
+  </div>
+
+  <div id="ticket-content">
+    <div class="sec-title" style="font-size:13px;margin-bottom:10px;">🎫 Commandes groupées</div>
+    <div id="commandesList"></div>
+
+    <hr class="divider">
+    <div class="sec-title" style="font-size:13px;margin-bottom:10px;">🛒 Ventes individuelles</div>
+    <div id="ventesList"></div>
+  </div>
+
+  <div class="card mt16" style="display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;">
+    <div><span class="dim small">Impayés : </span><span class="red bold" id="ticketImpayeCount">0</span></div>
+    <div><span class="dim small">Total impayés : </span><span class="red bold" id="ticketImpayeTotal">0 FCFA</span></div>
+    <div><span class="dim small">Total du jour : </span><span class="gold bold big" id="ticketTotalJour">0 FCFA</span></div>
+  </div>
+</div>
+
+<!-- ═══════════════ ONGLET APPRO ═══════════════ -->
+<div id="tab-appro" class="tab-content">
+  <div class="flex-between" style="margin-bottom:14px;">
+    <div class="sec-title"><span class="bar"></span>Approvisionnement</div>
+  </div>
+
+  <div class="card" style="margin-bottom:16px;">
+    <div class="card-title">📋 Informations Livraison</div>
+    <div class="form-row form-row-3" style="margin-bottom:12px;">
+      <div class="form-group"><label class="form-label">Date</label><input type="date" id="approDate"></div>
+      <div class="form-group"><label class="form-label">Heure</label><input type="time" id="approTime"></div>
+      <div class="form-group"><label class="form-label">Nom Dépôt</label><input type="text" id="approDepot" placeholder="Nom du fournisseur"></div>
+    </div>
+    <div class="form-row form-row-3">
+      <div class="form-group"><label class="form-label">N° Dépôt</label><input type="text" id="approNumDepot" placeholder="Réf. livraison"></div>
+      <div class="form-group"><label class="form-label">Réceptionnaire</label><input type="text" id="approReceptionnaire" placeholder="Nom réceptionnaire"></div>
+    </div>
+  </div>
+
+  <div class="table-wrap" style="margin-bottom:16px;">
+    <div class="table-toolbar">
+      <span class="bold cream">Boissons à approvisionner</span>
+    </div>
+    <table>
+      <thead>
+        <tr>
+          <th>Boisson</th>
+          <th class="c">Stock actuel</th>
+          <th class="c" style="min-width:150px">Conditionnements reçus</th>
+          <th class="c">Prix cond. (FCFA)</th>
+          <th class="c">Unités reçues</th>
+          <th class="c">Coût achat</th>
+          <th class="c">Valeur détail</th>
+        </tr>
+      </thead>
+      <tbody id="tbodyAppro"></tbody>
+    </table>
+  </div>
+
+  <div class="card" style="margin-bottom:16px;">
+    <div class="card-title">📦 Résumé Livraison</div>
+    <div id="approResume" style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;">
+    </div>
+    <div class="flex-between mt12">
+      <div></div>
+      <button class="btn btn-gold" onclick="validerAppro()">✅ Valider la livraison</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">🕐 Historique Appros du Jour</div>
+    <div id="approHistorique"></div>
+  </div>
+</div>
+
+<!-- ═══════════════ ONGLET PERTES ═══════════════ -->
+<div id="tab-pertes" class="tab-content">
+  <div class="flex-between" style="margin-bottom:14px;">
+    <div class="sec-title"><span class="bar"></span>Enregistrement des Pertes</div>
+  </div>
+
+  <div class="card" style="margin-bottom:16px;">
+    <div class="card-title">➕ Nouvelle Perte</div>
+    <div class="form-row form-row-4" style="margin-bottom:12px;">
+      <div class="form-group"><label class="form-label">Date</label><input type="date" id="perteDate"></div>
+      <div class="form-group"><label class="form-label">Heure</label><input type="time" id="perteTime"></div>
+      <div class="form-group"><label class="form-label">Boisson</label>
+        <select id="perteBoisson"><option value="">Sélectionner...</option></select>
+      </div>
+      <div class="form-group"><label class="form-label">Quantité</label><input type="number" id="perteQty" min="1" placeholder="0"></div>
+    </div>
+    <div class="form-row form-row-2">
+      <div class="form-group"><label class="form-label">Raison</label>
+        <select id="perteRaison">
+          <option value="Ouverte">Bouteille ouverte</option>
+          <option value="Périmée">Périmée</option>
+          <option value="Cassée">Cassée</option>
+          <option class="Frigo" value="Frigo">Panne frigo</option>
+          <option value="Autre">Autre</option>
+        </select>
+      </div>
+      <div class="form-group"><label class="form-label">Remarque</label><input type="text" id="perteRemarque" placeholder="Détails..."></div>
+    </div>
+    <div class="flex-between mt12">
+      <div></div>
+      <button class="btn btn-red" onclick="enregistrerPerte()">🗑️ Enregistrer la perte</button>
+    </div>
+  </div>
+
+  <div class="table-wrap">
+    <div class="table-toolbar">
+      <span class="bold cream">Pertes du jour</span>
+      <div style="flex:1"></div>
+      <span class="dim small">Total perdu : </span>
+      <span class="red bold" id="pertesTotalVal">0 FCFA</span>
+    </div>
+    <table>
+      <thead>
+        <tr>
+          <th>Heure</th><th>Boisson</th><th class="c">Quantité</th>
+          <th>Raison</th><th>Remarque</th>
+          <th class="r">Valeur perdue</th><th class="c">Action</th>
+        </tr>
+      </thead>
+      <tbody id="tbodyPertes"></tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ═══════════════ ONGLET RAPPORT ═══════════════ -->
+<div id="tab-rapport" class="tab-content">
+  <div class="sec-title"><span class="bar"></span>Rapport Journalier</div>
+
+  <div class="card" style="margin-bottom:14px;background:rgba(246,201,14,0.05);border-color:rgba(246,201,14,0.25);">
+    <div id="rapportBar" style="display:flex;align-items:center;gap:20px;flex-wrap:wrap;">
+    </div>
+  </div>
+
+  <div class="rapport-grid">
+    <div class="card">
+      <div class="card-title">🏆 Top Ventes — Quantité</div>
+      <div id="topQty"></div>
+    </div>
+    <div class="card">
+      <div class="card-title">💰 Top Ventes — CA</div>
+      <div id="topCA"></div>
+    </div>
+  </div>
+
+  <div class="rapport-grid">
+    <div class="card">
+      <div class="card-title">📦 État Stock Détaillé</div>
+      <div id="rapportStock" style="max-height:320px;overflow-y:auto;"></div>
+    </div>
+    <div class="card">
+      <div class="card-title">🚛 Rapport Approvisionnement</div>
+      <div id="rapportAppro"></div>
+    </div>
+  </div>
+
+  <div class="card mt16">
+    <div class="card-title">🗑️ Rapport Pertes</div>
+    <div id="rapportPertes"></div>
+  </div>
+</div>
+
+<!-- ═══════════════ ONGLET HISTORIQUE ═══════════════ -->
+<div id="tab-historique" class="tab-content">
+  <div class="flex-between" style="margin-bottom:14px;">
+    <div class="sec-title"><span class="bar"></span>Historique des Journées</div>
+    <input class="search-input" id="searchHist" placeholder="🔍 Rechercher une date..." oninput="renderHistorique()">
+  </div>
+  <div id="historiqueList"></div>
+</div>
+
+<!-- ═══════════════ ONGLET PARAMÈTRES ═══════════════ -->
+<div id="tab-params" class="tab-content">
+  <div class="sec-title"><span class="bar"></span>Paramètres</div>
+
+  <div class="rapport-grid">
+    <div class="card">
+      <div class="card-title">🏪 Informations Buvette</div>
+      <div class="form-row" style="gap:12px;">
+        <div class="form-group"><label class="form-label">Nom de la buvette</label><input type="text" id="paramNom" placeholder="Nom de votre buvette"></div>
+        <div class="form-group"><label class="form-label">Responsable</label><input type="text" id="paramResponsable" placeholder="Nom du responsable"></div>
+        <div class="form-group"><label class="form-label">Seuil alerte stock</label><input type="number" id="paramSeuil" min="1" value="5"></div>
+        <div class="form-group"><label class="form-label">🔑 Code secret</label><input type="password" id="paramCode" placeholder="Nouveau code (4-6 chiffres)" maxlength="6"></div>
+      </div>
+      <div class="flex-between mt12">
+        <div></div>
+        <button class="btn btn-gold btn-sm" onclick="sauvegarderParams()">💾 Sauvegarder</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">➕ Ajouter une Boisson</div>
+      <div class="form-row form-row-2" style="margin-bottom:10px;">
+        <div class="form-group"><label class="form-label">Emoji</label><input type="text" id="newEmoji" placeholder="🍺" maxlength="2" style="width:60px;text-align:center;"></div>
+        <div class="form-group"><label class="form-label">Nom</label><input type="text" id="newNom" placeholder="ex: Castel 33cl"></div>
+      </div>
+      <div class="form-row form-row-2" style="margin-bottom:10px;">
+        <div class="form-group"><label class="form-label">Prix / unité (FCFA)</label><input type="number" id="newPrix" placeholder="500" min="0"></div>
+        <div class="form-group"><label class="form-label">Stock initial</label><input type="number" id="newStock" placeholder="0" min="0"></div>
+      </div>
+      <div class="form-row form-row-2" style="margin-bottom:10px;">
+        <div class="form-group"><label class="form-label">Type cond.</label>
+          <select id="newType"><option value="Casier">Casier</option><option value="Pack">Pack</option><option value="Unité">Unité</option></select>
+        </div>
+        <div class="form-group"><label class="form-label">Unités / cond.</label>
+          <select id="newUnites"><option value="24">×24</option><option value="12">×12</option><option value="8">×8</option><option value="6">×6</option><option value="1">×1 (Unité)</option></select>
+        </div>
+      </div>
+      <div class="form-group" style="margin-bottom:10px;"><label class="form-label">Prix conditionnement (FCFA)</label><input type="number" id="newPrixCond" placeholder="ex: 10000" min="0"></div>
+      <div class="flex-between">
+        <div></div>
+        <button class="btn btn-gold btn-sm" onclick="ajouterBoisson()">➕ Ajouter</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="card mt16">
+    <div class="card-title">
+      🍺 Gestion des Boissons
+      <input class="search-input" id="searchParams" placeholder="🔍 Rechercher..." oninput="renderParamBoissons()" style="max-width:200px;">
+    </div>
+    <div id="paramsBoissons"></div>
+  </div>
+</div>
+
+<!-- ═══════════════ MODAL COMMANDE ═══════════════ -->
+<div class="modal-overlay" id="modalCommande">
+  <div class="modal" style="width:640px;">
+    <div class="modal-head">
+      <div class="modal-title">🎫 Nouvelle Commande</div>
+      <button class="modal-close" onclick="closeModal('modalCommande')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-row form-row-2" style="margin-bottom:14px;">
+        <div class="form-group"><label class="form-label">Client / Table</label><input type="text" id="cmdClient" placeholder="ex: Table 3, Jean..."></div>
+        <div class="form-group"><label class="form-label">Observation</label><input type="text" id="cmdObs" placeholder="ex: impayé, crédit..."></div>
+      </div>
+      <div id="cmdBoissons" style="max-height:340px;overflow-y:auto;"></div>
+      <div class="card mt12" style="background:rgba(246,201,14,0.06);border-color:rgba(246,201,14,0.25);">
+        <div class="flex-between">
+          <span class="bold cream">Total commande :</span>
+          <span class="gold bold big" id="cmdTotal">0 FCFA</span>
+        </div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost" onclick="closeModal('modalCommande')">Annuler</button>
+      <button class="btn btn-gold" onclick="validerCommande()">✅ Valider</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ MODAL EDIT BOISSON ═══════════════ -->
+<div class="modal-overlay" id="modalEdit">
+  <div class="modal" style="width:480px;">
+    <div class="modal-head">
+      <div class="modal-title">✏️ Modifier la Boisson</div>
+      <button class="modal-close" onclick="closeModal('modalEdit')">✕</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="editIdx">
+      <div class="form-row form-row-2" style="margin-bottom:10px;">
+        <div class="form-group"><label class="form-label">Emoji</label><input type="text" id="editEmoji" maxlength="2" style="width:60px;text-align:center;"></div>
+        <div class="form-group"><label class="form-label">Nom</label><input type="text" id="editNom"></div>
+      </div>
+      <div class="form-row form-row-2" style="margin-bottom:10px;">
+        <div class="form-group"><label class="form-label">Prix / unité (FCFA)</label><input type="number" id="editPrix" min="0"></div>
+        <div class="form-group"><label class="form-label">Stock actuel</label><input type="number" id="editStock" min="0"></div>
+      </div>
+      <div class="form-row form-row-2" style="margin-bottom:10px;">
+        <div class="form-group"><label class="form-label">Type cond.</label>
+          <select id="editType"><option value="Casier">Casier</option><option value="Pack">Pack</option><option value="Unité">Unité</option></select>
+        </div>
+        <div class="form-group"><label class="form-label">Unités / cond.</label>
+          <select id="editUnites"><option value="24">×24</option><option value="12">×12</option><option value="8">×8</option><option value="6">×6</option><option value="1">×1 (Unité)</option></select>
+        </div>
+      </div>
+      <div class="form-group"><label class="form-label">Prix conditionnement (FCFA)</label><input type="number" id="editPrixCond" min="0"></div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost" onclick="closeModal('modalEdit')">Annuler</button>
+      <button class="btn btn-gold" onclick="sauvegarderEdit()">💾 Enregistrer</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ MODAL NOUVEAU JOUR ═══════════════ -->
+<div class="modal-overlay" id="modalNouveauJour">
+  <div class="modal" style="width:420px;">
+    <div class="modal-head">
+      <div class="modal-title">📅 Nouveau Jour</div>
+      <button class="modal-close" onclick="closeModal('modalNouveauJour')">✕</button>
+    </div>
+    <div class="modal-body">
+      <p style="color:var(--text);line-height:1.7;margin-bottom:12px;">
+        Démarrer une nouvelle journée va <strong class="cream">archiver la journée en cours</strong> et reporter le stock restant.
+      </p>
+      <p class="dim small">Les ventes, commandes, appros et pertes du jour seront sauvegardés dans l'historique.</p>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost" onclick="closeModal('modalNouveauJour')">Annuler</button>
+      <button class="btn btn-gold" onclick="confirmerNouveauJour()">✅ Confirmer</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ MODAL EDIT APPRO ═══════════════ -->
+<div class="modal-overlay" id="modalEditAppro">
+  <div class="modal" style="width:680px;">
+    <div class="modal-head">
+      <div class="modal-title">✏️ Modifier l'Approvisionnement</div>
+      <button class="modal-close" onclick="closeModal('modalEditAppro')">✕</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="editApproIdx">
+      <div class="form-row form-row-3" style="margin-bottom:12px;">
+        <div class="form-group"><label class="form-label">Date</label><input type="date" id="editApproDate"></div>
+        <div class="form-group"><label class="form-label">Heure</label><input type="time" id="editApproTime"></div>
+        <div class="form-group"><label class="form-label">Nom Dépôt</label><input type="text" id="editApproDepot"></div>
+      </div>
+      <div class="form-row form-row-2" style="margin-bottom:14px;">
+        <div class="form-group"><label class="form-label">N° Dépôt</label><input type="text" id="editApproNumDepot"></div>
+        <div class="form-group"><label class="form-label">Réceptionnaire</label><input type="text" id="editApproRecept"></div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Boisson</th>
+              <th class="c">×unités</th>
+              <th class="c">Cond. reçus</th>
+              <th class="c">Prix cond. (FCFA)</th>
+              <th class="c">Unités</th>
+              <th class="c">Coût</th>
+            </tr>
+          </thead>
+          <tbody id="editApproItems"></tbody>
+        </table>
+      </div>
+      <div class="card mt12" style="background:rgba(246,201,14,0.06);border-color:rgba(246,201,14,0.25);">
+        <div class="flex-between">
+          <span class="bold cream">Résumé :</span>
+          <span class="gold bold" id="editApproTotal">—</span>
+        </div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost" onclick="closeModal('modalEditAppro')">Annuler</button>
+      <button class="btn btn-gold" onclick="sauvegarderEditAppro()">💾 Enregistrer</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL SCANNER -->
+<div id="modalScanner" class="modal-overlay">
+  <div class="modal" style="width: 440px;">
+    <div class="modal-head">
+      <div class="modal-title">📷 Reconnaissance d'Image</div>
+      <button class="modal-close" onclick="closeScanner()">×</button>
+    </div>
+    <div class="modal-body">
+      <p class="dim small mb12 text-center">Placez la boisson dans le cadre pour l'ajouter à la vente.</p>
+      <div class="scanner-container">
+        <video id="scannerVideo" autoplay playsinline muted></video>
+        <div class="scanner-overlay">
+          <div class="scanner-frame">
+            <div class="scanner-line"></div>
+          </div>
+        </div>
+        <div id="scanResultPop" class="scan-result-pop">Détecté !</div>
+      </div>
+      <div id="scannerStatus" class="text-center mt12 small dim">Initialisation de la caméra...</div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost" onclick="closeScanner()">Fermer</button>
+      <button id="btnCapture" class="btn btn-gold" onclick="analyserImage()">🔍 Analyser & Ajouter</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div id="toast"><span id="toastIcon">✅</span><span id="toastMsg">OK</span></div>
+
+<input type="file" id="importInput" accept=".json" style="display:none" onchange="handleImport(event)">
+<script>
+// ══════════════════════════════════════════
+// DONNÉES PAR DÉFAUT
+// ══════════════════════════════════════════
+const DEFAULT_BOISSONS = [
+  { emoji:'🍺', nom:'Castel 33cl',      prix:500,  prixCond:10500, type:'Casier', unites:24, stock:0, vendu:0 },
+  { emoji:'🍺', nom:'Flag 33cl',        prix:500,  prixCond:10500, type:'Casier', unites:24, stock:0, vendu:0 },
+  { emoji:'🟡', nom:'Heineken 33cl',    prix:600,  prixCond:13200, type:'Casier', unites:24, stock:0, vendu:0 },
+  { emoji:'🍺', nom:'Castel Grande',    prix:700,  prixCond:7500,  type:'Casier', unites:12, stock:0, vendu:0 },
+  { emoji:'🥤', nom:'Coca-Cola 50cl',   prix:500,  prixCond:2700,  type:'Pack',   unites:6,  stock:0, vendu:0 },
+  { emoji:'🟠', nom:'Fanta 50cl',       prix:500,  prixCond:2700,  type:'Pack',   unites:6,  stock:0, vendu:0 },
+  { emoji:'💚', nom:'Sprite 50cl',      prix:500,  prixCond:2700,  type:'Pack',   unites:6,  stock:0, vendu:0 },
+  { emoji:'💧', nom:'Eau 1.5L',         prix:600,  prixCond:6600,  type:'Casier', unites:12, stock:0, vendu:0 },
+  { emoji:'💧', nom:'Eau 50cl',         prix:300,  prixCond:6000,  type:'Casier', unites:24, stock:0, vendu:0 },
+  { emoji:'🟤', nom:'Jus Gingembre',    prix:400,  prixCond:4200,  type:'Casier', unites:12, stock:0, vendu:0 },
+  { emoji:'🔴', nom:'Jus Bissap',       prix:400,  prixCond:4200,  type:'Casier', unites:12, stock:0, vendu:0 },
+  { emoji:'☕', nom:'Café',             prix:250,  prixCond:250,   type:'Unité',  unites:1,  stock:0, vendu:0 },
+];
+
+// ══════════════════════════════════════════
+// STATE
+// ══════════════════════════════════════════
+let S = {
+  boissons: [],
+  ventes: [],       // {id, time, boissonIdx, nom, qty, prix, total, obs}
+  commandes: [],    // {id, num, time, client, obs, items:[{boissonIdx,nom,qty,prix,total}], total, regle, heureRegle}
+  appros: [],       // {id, time, date, depot, numDepot, recept, items:[{boissonIdx,nom,cond,prixCond,unites,unitesCond,cout,valeur}], totalCond, totalUnites, totalCout}
+  pertes: [],       // {id, date, time, boissonIdx, nom, qty, prix, raison, remarque}
+  historique: [],   // archived days
+  params: { nom:'Ma Buvette', responsable:'', seuil:5 }
+};
+
+let currentFilter = 'all';
+let cmdQtys = {};
+
+// ══════════════════════════════════════════
+// RECONNAISSANCE D'IMAGE
+// ══════════════════════════════════════════
+let scannerStream = null;
+
+async function openScanner() {
+  const modal = document.getElementById('modalScanner');
+  const video = document.getElementById('scannerVideo');
+  const status = document.getElementById('scannerStatus');
+  
+  modal.classList.add('open');
+  
+  try {
+    scannerStream = await navigator.mediaDevices.getUserMedia({ 
+      video: { facingMode: 'environment' } 
+    });
+    video.srcObject = scannerStream;
+    status.textContent = "Caméra active. Prêt pour l'analyse.";
+  } catch (err) {
+    console.error("Erreur caméra:", err);
+    status.innerHTML = "<span class='red'>Impossible d'accéder à la caméra.</span>";
+    toast("❌ Erreur caméra", "t-red");
+  }
+}
+
+function closeScanner() {
+  if (scannerStream) {
+    scannerStream.getTracks().forEach(track => track.stop());
+    scannerStream = null;
+  }
+  document.getElementById('modalScanner').classList.remove('open');
+}
+
+function analyserImage() {
+  const btn = document.getElementById('btnCapture');
+  const pop = document.getElementById('scanResultPop');
+  const status = document.getElementById('scannerStatus');
+  
+  btn.disabled = true;
+  btn.textContent = "Analyse en cours...";
+  status.textContent = "Traitement de l'image...";
+
+  // Simulation de reconnaissance d'image
+  // Dans une version réelle, on capturerait un frame du canvas et on l'enverrait à une API
+  setTimeout(() => {
+    // On choisit une boisson au hasard parmi celles en stock pour la démo
+    const dispos = S.boissons.filter(b => b.stock > 0);
+    if (dispos.length === 0) {
+      toast("⚠️ Aucun stock disponible", "t-gold");
+      btn.disabled = false;
+      btn.textContent = "🔍 Analyser & Ajouter";
+      status.textContent = "Prêt.";
+      return;
+    }
+    
+    const indexOriginal = S.boissons.indexOf(dispos[Math.floor(Math.random() * dispos.length)]);
+    const boisson = S.boissons[indexOriginal];
+    
+    // Ajouter à la vente
+    changerVente(indexOriginal, 1);
+    
+    // Feedback visuel
+    pop.textContent = "✅ " + boisson.nom;
+    pop.style.display = 'block';
+    status.textContent = boisson.nom + " ajouté !";
+    
+    setTimeout(() => {
+      pop.style.display = 'none';
+      btn.disabled = false;
+      btn.textContent = "🔍 Analyser & Ajouter";
+    }, 1500);
+    
+    toast("📸 Détecté : " + boisson.nom, "t-green");
+  }, 1200);
+}
+
+// ══════════════════════════════════════════
+// INIT
+// ══════════════════════════════════════════
+function init() {
+  const saved = localStorage.getItem('buvette_v3');
+  if (saved) {
+    try { S = JSON.parse(saved); } catch(e) {}
+  } else {
+    S.boissons = JSON.parse(JSON.stringify(DEFAULT_BOISSONS));
+  }
+  updateDate();
+  renderAll();
+  setInterval(autoSave, 20000);
+  initApproForm();
+}
+
+function updateDate() {
+  const now = new Date();
+  const opts = { weekday:'long', day:'numeric', month:'long', year:'numeric' };
+  document.getElementById('todayDate').textContent = now.toLocaleDateString('fr-FR', opts);
+  document.getElementById('buvetteName').textContent = S.params.nom || 'Ma Buvette';
+}
+
+function renderAll() {
+  updateKPI();
+  renderVentes();
+  renderTicket();
+  renderApproForm();
+  renderPertes();
+  renderRapport();
+  renderHistorique();
+  renderParamBoissons();
+  renderStockRecap();
+  updateDate();
+}
+
+// ══════════════════════════════════════════
+// TABS
+// ══════════════════════════════════════════
+function openTab(id) {
+  document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  const btn = document.querySelector(`[data-tab="${id}"]`);
+  if (btn) btn.classList.add('active');
+  if (id === 'tab-rapport') renderRapport();
+  if (id === 'tab-appro') renderApproForm();
+  if (id === 'tab-params') {
+    renderParamBoissons();
+    document.getElementById('paramNom').value = S.params.nom || '';
+    document.getElementById('paramResponsable').value = S.params.responsable || '';
+    document.getElementById('paramSeuil').value = S.params.seuil || 5;
+  }
+}
+
+// ══════════════════════════════════════════
+// KPI
+// ══════════════════════════════════════════
+function calcTotalJour() {
+  const v = S.ventes.reduce((s,x) => s+x.total, 0);
+  const c = S.commandes.reduce((s,x) => s+x.total, 0);
+  return v + c;
+}
+
+function calcTotalStock() {
+  return S.boissons.reduce((s,b) => s+b.stock, 0);
+}
+
+function updateKPI() {
+  const total = calcTotalJour();
+  document.getElementById('kpiTotal').textContent = fmt(total);
+
+  const totalStock = calcTotalStock();
+  document.getElementById('kpiStock').textContent = totalStock;
+  // detail grands/petits
+  const grands = S.boissons.filter(b=>b.unites===12).reduce((s,b)=>s+b.stock,0);
+  const petits = S.boissons.filter(b=>b.unites===24).reduce((s,b)=>s+b.stock,0);
+  document.getElementById('kpiStockSub').textContent = `Grands ×12: ${Math.floor(grands/12)}c ${grands%12}b | Petits ×24: ${Math.floor(petits/24)}c ${petits%24}b`;
+
+  const approCond = S.appros.reduce((s,a)=>s+a.totalCond,0);
+  const approUnites = S.appros.reduce((s,a)=>s+a.totalUnites,0);
+  document.getElementById('kpiAppro').textContent = approCond;
+  document.getElementById('kpiApproSub').textContent = approCond+' cond. / '+approUnites+' unités';
+
+  // meilleure vente
+  const ventesByBoisson = {};
+  S.ventes.forEach(v => { ventesByBoisson[v.nom] = (ventesByBoisson[v.nom]||0)+v.qty; });
+  S.commandes.forEach(c => c.items.forEach(it => { ventesByBoisson[it.nom]=(ventesByBoisson[it.nom]||0)+it.qty; }));
+  let best = null, bestQ = 0;
+  Object.entries(ventesByBoisson).forEach(([n,q]) => { if(q>bestQ){best=n;bestQ=q;} });
+  document.getElementById('kpiBest').textContent = best ? best.split(' ').slice(0,2).join(' ') : '—';
+  document.getElementById('kpiBestSub').textContent = best ? bestQ+' unités vendues' : 'Aucune vente';
+
+  const seuil = S.params.seuil||5;
+  const critique = S.boissons.filter(b=>b.stock<=seuil && b.stock>=0).length;
+  document.getElementById('kpiCritique').textContent = critique;
+}
+
+// ══════════════════════════════════════════
+// VENTES TAB
+// ══════════════════════════════════════════
+function setFilter(f, btn) {
+  currentFilter = f;
+  document.querySelectorAll('[data-filter]').forEach(b => b.classList.remove('btn-gold'));
+  if(btn) btn.classList.add('btn-gold');
+  renderVentes();
+}
+
+function renderVentes() {
+  const search = (document.getElementById('searchVentes').value||'').toLowerCase();
+  const seuil = S.params.seuil||5;
+  const tbody = document.getElementById('tbodyVentes');
+  tbody.innerHTML = '';
+  let total = 0;
+
+  S.boissons.forEach((b,i) => {
+    if (search && !b.nom.toLowerCase().includes(search) && !b.emoji.includes(search)) return;
+    if (currentFilter === 'vendu' && b.vendu === 0) return;
+    if (currentFilter === 'warn' && (b.stock > seuil || b.stock <= 0)) return;
+    if (currentFilter === 'empty' && b.stock > 0) return;
+
+    const montant = b.prix * b.vendu;
+    total += montant;
+    const stockClass = b.stock <= 0 ? 'red' : b.stock <= seuil ? 'orange' : 'green';
+    const badgeCls = b.stock <= 0 ? 'badge-low' : b.stock <= seuil ? 'badge-warn' : 'badge-ok';
+    const badgeTxt = b.stock <= 0 ? '🔴 Épuisé' : b.stock <= seuil ? '⚠️ Faible' : '✓ OK';
+    const casiers = b.unites > 1 ? Math.floor(b.stock/b.unites) : 0;
+    const reste = b.unites > 1 ? b.stock % b.unites : b.stock;
+    const casierLabel = b.type === 'Unité' ? '—' : `${casiers} ${b.type.toLowerCase()}(s) + ${reste} btl`;
+
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td>
+        <div style="display:flex;flex-direction:column;gap:4px;">
+          <span class="cream bold">${b.emoji} ${b.nom}</span>
+          <div style="display:flex;align-items:center;gap:6px;">
+            <span style="font-size:11px;color:var(--text2);">Stock :</span>
+            <span class="${stockClass} bold" style="font-size:14px;">${b.stock}</span>
+            <span class="badge ${badgeCls}" style="font-size:10px;">${badgeTxt}</span>
+            ${b.type!=='Unité' ? `<span class="dim" style="font-size:11px;">(${casierLabel})</span>` : ''}
+          </div>
+        </div>
+      </td>
+      <td class="c"><span class="gold">${fmt(b.prix)}</span></td>
+      <td class="c">
+        <div class="qty-ctrl">
+          <button class="q-btn minus" onclick="changerVente(${i},-1)">−</button>
+          <input class="q-input" type="number" value="${b.vendu}" min="0"
+            onchange="setVente(${i},+this.value)"
+            onkeydown="if(event.key==='Enter'){setVente(${i},+this.value);this.blur();}">
+          <button class="q-btn" onclick="changerVente(${i},+1)">+</button>
+        </div>
+      </td>
+      <td class="r"><span class="${montant>0?'gold bold':'dim'}">${montant>0?fmt(montant):'—'}</span></td>
+    `;
+    tbody.appendChild(tr);
+  });
+
+  document.getElementById('tfoot-total').textContent = fmt(total)+' FCFA';
+  updateKPI();
+  renderStockRecap();
+  renderTicket();
+}
+
+function changerVente(i, delta) {
+  const b = S.boissons[i];
+  if (delta > 0 && b.stock <= 0) { toast('⚠️ Stock épuisé : '+b.nom,'t-gold'); return; }
+  if (delta < 0 && b.vendu <= 0) return;
+  b.vendu += delta;
+  b.stock -= delta;
+  // enregistrer dans ventes
+  if (delta > 0) {
+    const now = new Date();
+    S.ventes.push({ id: Date.now(), time: hhmm(now), boissonIdx:i, nom:b.nom, qty:1, prix:b.prix, total:b.prix, obs:'' });
+  } else {
+    // annuler dernière vente de ce type
+    const idx = S.ventes.map((v,j)=>({v,j})).filter(x=>x.v.boissonIdx===i).pop();
+    if (idx) S.ventes.splice(idx.j,1);
+  }
+  renderVentes();
+  autoSave();
+}
+
+function setVente(i, newVal) {
+  const b = S.boissons[i];
+  const diff = newVal - b.vendu;
+  if (diff > b.stock) { toast('⚠️ Stock insuffisant','t-gold'); return; }
+  if (diff === 0) return;
+  b.stock -= diff;
+  if (diff > 0) {
+    for (let k=0;k<diff;k++) {
+      const now = new Date();
+      S.ventes.push({ id:Date.now()+k, time:hhmm(now), boissonIdx:i, nom:b.nom, qty:1, prix:b.prix, total:b.prix, obs:'' });
+    }
+  } else {
+    let toRemove = Math.abs(diff);
+    for (let j=S.ventes.length-1; j>=0 && toRemove>0; j--) {
+      if (S.ventes[j].boissonIdx===i) { S.ventes.splice(j,1); toRemove--; }
+    }
+  }
+  b.vendu = newVal;
+  renderVentes();
+  autoSave();
+}
+
+function viderVentes() {
+  if (!confirm('Réinitialiser toutes les ventes ? (stock restauré)')) return;
+  S.boissons.forEach(b => { b.stock += b.vendu; b.vendu = 0; });
+  S.ventes = [];
+  renderAll();
+  toast('↺ Ventes réinitialisées','t-gold');
+}
+
+// ══════════════════════════════════════════
+// STOCK RECAP
+// ══════════════════════════════════════════
+function renderStockRecap() {
+  const div = document.getElementById('stockRecapBlocs');
+  if (!div) return;
+  const casiers12 = S.boissons.filter(b=>b.type==='Casier'&&b.unites===12);
+  const casiers24 = S.boissons.filter(b=>b.type==='Casier'&&b.unites===24);
+  const packs = S.boissons.filter(b=>b.type==='Pack');
+  const unites = S.boissons.filter(b=>b.type==='Unité');
+
+  div.innerHTML = [
+    renderStockBloc('🍺 Casiers Grands (×12)', casiers12, 12),
+    renderStockBloc('🍺 Casiers Petits (×24)', casiers24, 24),
+    renderStockBloc('📦 Packs', packs, null),
+    renderStockBloc('🔢 Unités', unites, null),
+  ].join('');
+}
+
+function renderStockBloc(title, items, perCasier) {
+  if (!items.length) return '';
+  const totalUnits = items.reduce((s,b)=>s+b.stock,0);
+  const totalCasiers = perCasier ? Math.floor(totalUnits/perCasier) : null;
+  const rows = items.map(b => {
+    const c = perCasier ? Math.floor(b.stock/perCasier) : (b.unites>1?Math.floor(b.stock/b.unites):null);
+    const r = perCasier ? b.stock%perCasier : (b.unites>1?b.stock%b.unites:b.stock);
+    const detail = c!==null ? `${c} ${b.type.toLowerCase()}(s) + ${r} btl` : `${b.stock} unités`;
+    const cls = b.stock <= 0 ? 'red' : b.stock <= (S.params.seuil||5) ? 'orange' : 'green';
+    return `<div class="stock-row"><span>${b.emoji} ${b.nom}</span><span class="${cls} bold small">${b.stock} btl — ${detail}</span></div>`;
+  }).join('');
+  const totalStr = totalCasiers!==null ? `${totalCasiers} casiers + ${totalUnits%perCasier} btl` : `${totalUnits} unités`;
+  return `<div class="stock-bloc"><div class="stock-bloc-title">${title}<span class="badge badge-blue">${totalStr}</span></div>${rows}</div>`;
+}
+
+function printStockRecap() {
+  const content = document.getElementById('stockRecapBlocs').innerHTML;
+  const w = window.open('','_blank');
+  w.document.write(`<html><head><title>Stock</title><style>body{font-family:sans-serif;padding:20px;}h2{margin-bottom:16px;}.stock-bloc{background:#f9f9f9;border:1px solid #ddd;border-radius:8px;padding:12px;margin-bottom:10px;}.stock-bloc-title{font-weight:bold;margin-bottom:8px;display:flex;justify-content:space-between;}.stock-row{display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid #eee;font-size:13px;}</style></head><body>`);
+  w.document.write(`<h2>Récapitulatif Stock — ${new Date().toLocaleDateString('fr-FR')}</h2>`);
+  w.document.write(content);
+  w.document.write('</body></html>');
+  w.document.close();
+  w.print();
+}
+
+// ══════════════════════════════════════════
+// COMMANDE MODAL
+// ══════════════════════════════════════════
+function openModal(id) {
+  if (id === 'modalCommande') {
+    cmdQtys = {};
+    renderCmdBoissons();
+  }
+  document.getElementById(id).classList.add('open');
+}
+
+function closeModal(id) {
+  document.getElementById(id).classList.remove('open');
+}
+
+document.querySelectorAll('.modal-overlay').forEach(o => {
+  o.addEventListener('click', e => { if(e.target===o) o.classList.remove('open'); });
+});
+
+function renderCmdBoissons() {
+  const div = document.getElementById('cmdBoissons');
+  div.innerHTML = S.boissons.map((b,i) => `
+    <div class="sale-row" style="margin-bottom:6px;">
+      <span class="cream bold" style="flex:1;">${b.emoji} ${b.nom}</span>
+      <span class="dim small" style="min-width:100px;text-align:right;">${fmt(b.prix)} | Stock: <span class="${b.stock<=0?'red':'green'}">${b.stock}</span></span>
+      <div class="qty-ctrl" style="margin-left:12px;">
+        <button class="q-btn minus" onclick="changeCmdQty(${i},-1)">−</button>
+        <input class="q-input" id="cmdQ${i}" type="number" value="${cmdQtys[i]||0}" min="0" onchange="setCmdQty(${i},+this.value)">
+        <button class="q-btn" onclick="changeCmdQty(${i},+1)">+</button>
+      </div>
+      <span class="gold bold" style="min-width:90px;text-align:right;" id="cmdSub${i}">${cmdQtys[i]?fmt(b.prix*(cmdQtys[i]||0)):'—'}</span>
+    </div>
+  `).join('');
+  updateCmdTotal();
+}
+
+function changeCmdQty(i, delta) {
+  const b = S.boissons[i];
+  const cur = cmdQtys[i]||0;
+  if (delta>0 && b.stock <= cur) { toast('⚠️ Stock insuffisant','t-gold'); return; }
+  if (delta<0 && cur<=0) return;
+  cmdQtys[i] = cur+delta;
+  const inp = document.getElementById('cmdQ'+i);
+  if(inp) inp.value = cmdQtys[i];
+  const sub = document.getElementById('cmdSub'+i);
+  if(sub) sub.textContent = cmdQtys[i]>0 ? fmt(b.prix*cmdQtys[i]) : '—';
+  updateCmdTotal();
+}
+
+function setCmdQty(i,v) {
+  const b = S.boissons[i];
+  if (v > b.stock) { toast('⚠️ Stock insuffisant','t-gold'); return; }
+  cmdQtys[i] = v;
+  const sub = document.getElementById('cmdSub'+i);
+  if(sub) sub.textContent = v>0 ? fmt(b.prix*v) : '—';
+  updateCmdTotal();
+}
+
+function updateCmdTotal() {
+  let t = 0;
+  Object.entries(cmdQtys).forEach(([i,q]) => { if(q>0) t += S.boissons[i].prix*q; });
+  document.getElementById('cmdTotal').textContent = fmt(t)+' FCFA';
+}
+
+function validerCommande() {
+  const items = [];
+  Object.entries(cmdQtys).forEach(([i,q]) => {
+    if (q>0) {
+      const b = S.boissons[i];
+      items.push({ boissonIdx:+i, nom:b.nom, emoji:b.emoji, qty:q, prix:b.prix, total:b.prix*q });
+      b.stock -= q;
+      b.vendu += q;
+    }
+  });
+  if (!items.length) { toast('⚠️ Aucune boisson sélectionnée','t-gold'); return; }
+  const total = items.reduce((s,it)=>s+it.total,0);
+  const num = 'CMD-'+String(S.commandes.length+1).padStart(3,'0');
+  const obs = document.getElementById('cmdObs').value;
+  S.commandes.push({
+    id: Date.now(), num, time: hhmm(new Date()),
+    client: document.getElementById('cmdClient').value||'—',
+    obs, items, total, regle: !isImpaye(obs), heureRegle: !isImpaye(obs)?hhmm(new Date()):null
+  });
+  closeModal('modalCommande');
+  document.getElementById('cmdClient').value='';
+  document.getElementById('cmdObs').value='';
+  renderAll();
+  autoSave();
+  toast('✅ Commande '+num+' enregistrée','t-green');
+}
+
+function isImpaye(obs) {
+  return /impayé|credit|crédit|dette|doit|tab/i.test(obs||'');
+}
+
+function reglerCommande(id) {
+  const cmd = S.commandes.find(c=>c.id===id);
+  if (cmd) { cmd.regle=true; cmd.heureRegle=hhmm(new Date()); }
+  renderTicket(); autoSave();
+  toast('✅ Commande réglée','t-green');
+}
+
+// ══════════════════════════════════════════
+// TICKET TAB
+// ══════════════════════════════════════════
+function renderTicket() {
+  // Commandes
+  const cList = document.getElementById('commandesList');
+  if (!S.commandes.length) {
+    cList.innerHTML = '<div class="dim small" style="padding:12px 0;text-align:center;">Aucune commande</div>';
+  } else {
+    cList.innerHTML = S.commandes.map(cmd => {
+      const imp = isImpaye(cmd.obs);
+      return `
+      <div class="ticket-card">
+        <div class="ticket-head ${imp?'ticket-head-red':'ticket-head-gold'}">
+          <div class="flex">
+            <span class="badge badge-gold bold">${cmd.num}</span>
+            <span class="cream bold">${cmd.client}</span>
+            <span class="dim small">${cmd.time}</span>
+          </div>
+          <div class="flex">
+            ${cmd.obs ? `<span class="dim small">${cmd.obs}</span>` : ''}
+            ${imp && !cmd.regle ? `<span class="badge badge-unpaid">⚠️ Impayé</span><button class="btn btn-green btn-xs" onclick="reglerCommande(${cmd.id})">✅ Régler</button>` : ''}
+            ${cmd.regle ? `<span class="badge badge-paid">✅ Réglé ${cmd.heureRegle||''}</span>` : ''}
+            <button class="icon-btn del" onclick="annulerCommande(${cmd.id})" title="Annuler">🗑️</button>
+            <button class="btn btn-blue btn-xs" onclick="afficherRecu('cmd',${cmd.id})" title="Reçu">🧾 Reçu</button>
+          </div>
+        </div>
+        <div class="ticket-body">
+          ${cmd.items.map(it=>{
+            const b = S.boissons[it.boissonIdx];
+            const stk = b ? b.stock : '?';
+            const stkCls = b && b.stock<=0 ? 'red' : b && b.stock<=(S.params.seuil||5) ? 'orange' : 'green';
+            return `<div style="display:flex;justify-content:space-between;align-items:center;padding:4px 0;font-size:13px;border-bottom:1px solid rgba(99,179,237,0.05);">
+              <span>${it.emoji||'🍺'} ${it.nom} ×${it.qty}</span>
+              <div style="display:flex;align-items:center;gap:10px;">
+                <span style="font-size:11px;color:var(--text2);">Stock restant : <span class="${stkCls}" style="font-weight:700;">${stk}</span></span>
+                <span class="gold" style="font-weight:700;">${fmt(it.total)} FCFA</span>
+              </div>
+            </div>`;
+          }).join('')}
+          <div style="text-align:right;margin-top:8px;font-weight:700;color:var(--gold);">Total: ${fmt(cmd.total)} FCFA</div>
+        </div>
+      </div>`;
+    }).join('');
+  }
+
+  // Ventes individuelles
+  const vList = document.getElementById('ventesList');
+  if (!S.ventes.length) {
+    vList.innerHTML = '<div class="dim small" style="padding:12px 0;text-align:center;">Aucune vente individuelle</div>';
+  } else {
+    vList.innerHTML = S.ventes.map((v,j) => {
+      const imp = isImpaye(v.obs);
+      const b = S.boissons[v.boissonIdx];
+      const stk = b ? b.stock : '?';
+      const stkCls = b && b.stock<=0 ? 'red' : b && b.stock<=(S.params.seuil||5) ? 'orange' : 'green';
+      return `<div class="sale-row ${imp?'unpaid':''}">
+        <span class="dim small" style="min-width:40px;">${v.time}</span>
+        <span class="cream bold" style="flex:1;margin:0 10px;">${v.nom}</span>
+        <span class="dim small">×${v.qty}</span>
+        <span style="font-size:11px;color:var(--text2);white-space:nowrap;">Stock : <span class="${stkCls}" style="font-weight:700;">${stk}</span></span>
+        <input type="text" style="width:120px;font-size:12px;padding:4px 8px;" value="${v.obs||''}" placeholder="observation..." onchange="S.ventes[${j}].obs=this.value;updateTicketTotals();autoSave();">
+        ${imp ? '<span class="badge badge-unpaid">⚠️ Impayé</span>' : '<span class="badge badge-paid">✅ Payé</span>'}
+        <span class="gold bold" style="min-width:80px;text-align:right;">${fmt(v.total)} FCFA</span>
+        <button class="btn btn-blue btn-xs" onclick="afficherRecu('vente',${j})" title="Reçu">🧾</button>
+        <button class="icon-btn del" onclick="annulerVente(${j})" title="Annuler">🗑️</button>
+      </div>`;
+    }).join('');
+  }
+
+  updateTicketTotals();
+}
+
+function updateTicketTotals() {
+  const vTotal = S.ventes.reduce((s,v)=>s+v.total,0);
+  const cTotal = S.commandes.reduce((s,c)=>s+c.total,0);
+  const impVentes = S.ventes.filter(v=>isImpaye(v.obs)).reduce((s,v)=>s+v.total,0);
+  const impCmd = S.commandes.filter(c=>isImpaye(c.obs)&&!c.regle).reduce((s,c)=>s+c.total,0);
+  document.getElementById('ticketImpayeCount').textContent = S.ventes.filter(v=>isImpaye(v.obs)).length + S.commandes.filter(c=>isImpaye(c.obs)&&!c.regle).length;
+  document.getElementById('ticketImpayeTotal').textContent = fmt(impVentes+impCmd)+' FCFA';
+  document.getElementById('ticketTotalJour').textContent = fmt(vTotal+cTotal)+' FCFA';
+}
+
+function annulerCommande(id) {
+  if (!confirm('Annuler cette commande ?')) return;
+  const idx = S.commandes.findIndex(c=>c.id===id);
+  if (idx===-1) return;
+  const cmd = S.commandes[idx];
+  cmd.items.forEach(it => { S.boissons[it.boissonIdx].stock += it.qty; S.boissons[it.boissonIdx].vendu -= it.qty; });
+  S.commandes.splice(idx,1);
+  renderAll(); autoSave(); toast('↺ Commande annulée','t-gold');
+}
+
+function annulerVente(j) {
+  if (!confirm('Annuler cette vente ?')) return;
+  const v = S.ventes[j];
+  S.boissons[v.boissonIdx].stock += v.qty;
+  S.boissons[v.boissonIdx].vendu -= v.qty;
+  S.ventes.splice(j,1);
+  renderAll(); autoSave(); toast('↺ Vente annulée','t-gold');
+}
+
+function viderTickets() {
+  if (!confirm('Vider tous les tickets ?')) return;
+  S.ventes=[]; S.commandes=[]; renderTicket(); autoSave(); toast('↺ Tickets vidés','t-gold');
+}
+
+// ══════════════════════════════════════════
+// APPRO TAB
+// ══════════════════════════════════════════
+function initApproForm() {
+  const now = new Date();
+  const d = document.getElementById('approDate');
+  const t = document.getElementById('approTime');
+  if(d) d.value = now.toISOString().slice(0,10);
+  if(t) t.value = hhmm(now);
+}
+
+function renderApproForm() {
+  const tbody = document.getElementById('tbodyAppro');
+  if(!tbody) return;
+  tbody.innerHTML = S.boissons.map((b,i) => `
+    <tr>
+      <td><span class="cream bold">${b.emoji} ${b.nom}</span><br><span class="dim small">${b.type} ×${b.unites}</span></td>
+      <td class="c"><span class="${b.stock<=(S.params.seuil||5)?'orange':'green'} bold">${b.stock}</span></td>
+      <td class="c">
+        <div class="qty-ctrl">
+          <button class="q-btn minus" onclick="changeApproCond(${i},-0.5)">−</button>
+          <input class="q-input" id="aproCond${i}" type="number" value="0" min="0" step="0.5" onchange="updateApproRow(${i})" style="width:60px;">
+          <button class="q-btn" onclick="changeApproCond(${i},+0.5)">+</button>
+        </div>
+      </td>
+      <td class="c"><input type="number" id="aproPrix${i}" value="${b.prixCond||0}" min="0" style="width:100px;text-align:center;" onchange="updateApproRow(${i})"></td>
+      <td class="c gold bold" id="aproUnites${i}">0</td>
+      <td class="c orange bold" id="aproCout${i}">0 FCFA</td>
+      <td class="c green bold" id="aproValeur${i}">0 FCFA</td>
+    </tr>
+  `).join('');
+  updateApproResume();
+}
+
+function changeApproCond(i, delta) {
+  const inp = document.getElementById('aproCond'+i);
+  const newVal = Math.max(0, (+inp.value||0)+delta);
+  inp.value = newVal;
+  updateApproRow(i);
+}
+
+function updateApproRow(i) {
+  const b = S.boissons[i];
+  const cond = +document.getElementById('aproCond'+i).value||0;
+  const prixCond = +document.getElementById('aproPrix'+i).value||0;
+  const unites = Math.round(cond * b.unites);
+  const cout = cond * prixCond;
+  const valeur = unites * b.prix;
+  document.getElementById('aproUnites'+i).textContent = unites;
+  document.getElementById('aproCout'+i).textContent = fmt(cout)+' FCFA';
+  document.getElementById('aproValeur'+i).textContent = fmt(valeur)+' FCFA';
+  updateApproResume();
+}
+
+function updateApproResume() {
+  let totalCond=0,totalUnites=0,totalCout=0,totalValeur=0;
+  S.boissons.forEach((b,i) => {
+    const c = +( document.getElementById('aproCond'+i)?.value||0);
+    const p = +(document.getElementById('aproPrix'+i)?.value||b.prixCond||0);
+    totalCond += c;
+    totalUnites += Math.round(c*b.unites);
+    totalCout += c*p;
+    totalValeur += Math.round(c*b.unites)*b.prix;
+  });
+  const div = document.getElementById('approResume');
+  if(!div) return;
+  div.innerHTML = `
+    <div class="card" style="background:var(--bg4);text-align:center;">
+      <div class="form-label">Conditionnements</div>
+      <div class="big blue mt8">${totalCond}</div>
+    </div>
+    <div class="card" style="background:var(--bg4);text-align:center;">
+      <div class="form-label">Unités reçues</div>
+      <div class="big cream mt8">${totalUnites}</div>
+    </div>
+    <div class="card" style="background:var(--bg4);text-align:center;">
+      <div class="form-label">Coût achat gros</div>
+      <div class="big orange mt8">${fmt(totalCout)}</div>
+    </div>
+    <div class="card" style="background:var(--bg4);text-align:center;">
+      <div class="form-label">Valeur détail</div>
+      <div class="big green mt8">${fmt(totalValeur)}</div>
+    </div>
+  `;
+}
+
+function validerAppro() {
+  const items = [];
+  let totalCond=0,totalUnites=0,totalCout=0;
+  S.boissons.forEach((b,i) => {
+    const cond = +(document.getElementById('aproCond'+i)?.value||0);
+    if (cond<=0) return;
+    const prixCond = +(document.getElementById('aproPrix'+i)?.value||b.prixCond||0);
+    const unitesCond = Math.round(cond*b.unites);
+    const cout = cond*prixCond;
+    items.push({ boissonIdx:i, nom:b.nom, emoji:b.emoji, cond, prixCond, unites:b.unites, unitesCond, cout, valeur:unitesCond*b.prix });
+    b.stock += unitesCond;
+    totalCond += cond; totalUnites += unitesCond; totalCout += cout;
+  });
+  if (!items.length) { toast('⚠️ Aucun approvisionnement','t-gold'); return; }
+  S.appros.push({
+    id: Date.now(),
+    date: document.getElementById('approDate').value,
+    time: document.getElementById('approTime').value,
+    depot: document.getElementById('approDepot').value||'—',
+    numDepot: document.getElementById('approNumDepot').value||'—',
+    recept: document.getElementById('approReceptionnaire').value||'—',
+    items, totalCond, totalUnites, totalCout
+  });
+  renderAll();
+  renderApproHistorique();
+  autoSave();
+  toast('✅ Livraison enregistrée — '+totalCond+' cond. / '+totalUnites+' unités','t-green');
+}
+
+function renderApproHistorique() {
+  const div = document.getElementById('approHistorique');
+  if (!div) return;
+  if (!S.appros.length) {
+    div.innerHTML = '<div class="dim small text-center" style="padding:12px;">Aucun approvisionnement</div>';
+    return;
+  }
+  div.innerHTML = S.appros.map((a,j) => `
+    <div style="background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:12px;margin-bottom:8px;">
+      <div class="flex-between" style="margin-bottom:8px;">
+        <div class="flex">
+          <span class="badge badge-blue">${a.date} ${a.time}</span>
+          <span class="cream bold">${a.depot}</span>
+          <span class="dim small">Réf: ${a.numDepot}</span>
+          <span class="dim small">Par: ${a.recept}</span>
+        </div>
+        <div class="flex">
+          <button class="icon-btn edit" onclick="ouvrirEditAppro(${j})" title="Modifier">✏️</button>
+          <button class="icon-btn del" onclick="supprimerAppro(${j})" title="Supprimer">🗑️</button>
+        </div>
+      </div>
+      ${a.items.map(it=>`<div style="display:flex;justify-content:space-between;font-size:12px;padding:3px 0;border-bottom:1px solid var(--border);"><span>${it.emoji||'🍺'} ${it.nom} — ${it.cond} cond. (${it.unitesCond} unités)</span><span class="orange">${fmt(it.cout)} FCFA</span></div>`).join('')}
+      <div class="flex-between mt8"><span class="dim small">${a.totalCond} cond. / ${a.totalUnites} unités</span><span class="gold bold">Coût total: ${fmt(a.totalCout)} FCFA</span></div>
+    </div>
+  `).join('');
+}
+
+function ouvrirEditAppro(j) {
+  const a = S.appros[j];
+  document.getElementById('editApproIdx').value = j;
+  document.getElementById('editApproDate').value = a.date;
+  document.getElementById('editApproTime').value = a.time;
+  document.getElementById('editApproDepot').value = a.depot;
+  document.getElementById('editApproNumDepot').value = a.numDepot;
+  document.getElementById('editApproRecept').value = a.recept;
+
+  // Rendre les lignes items
+  const tbody = document.getElementById('editApproItems');
+  tbody.innerHTML = a.items.map((it,k) => `
+    <tr>
+      <td class="cream bold">${it.emoji||'🍺'} ${it.nom}</td>
+      <td class="c"><span class="dim small">×${it.unites}</span></td>
+      <td class="c">
+        <input type="number" id="eaC${k}" value="${it.cond}" min="0" step="0.5" style="width:80px;text-align:center;" onchange="updateEditApproRow(${k})">
+      </td>
+      <td class="c">
+        <input type="number" id="eaP${k}" value="${it.prixCond}" min="0" style="width:100px;text-align:center;" onchange="updateEditApproRow(${k})">
+      </td>
+      <td class="c gold bold" id="eaU${k}">${it.unitesCond}</td>
+      <td class="c orange bold" id="eaCout${k}">${fmt(it.cout)} FCFA</td>
+    </tr>
+  `).join('');
+
+  updateEditApproTotal();
+  openModal('modalEditAppro');
+}
+
+function updateEditApproRow(k) {
+  const a = S.appros[+document.getElementById('editApproIdx').value];
+  const it = a.items[k];
+  const cond = +document.getElementById('eaC'+k).value||0;
+  const prix = +document.getElementById('eaP'+k).value||0;
+  const unites = Math.round(cond * it.unites);
+  document.getElementById('eaU'+k).textContent = unites;
+  document.getElementById('eaCout'+k).textContent = fmt(cond*prix)+' FCFA';
+  updateEditApproTotal();
+}
+
+function updateEditApproTotal() {
+  const a = S.appros[+document.getElementById('editApproIdx').value];
+  if (!a) return;
+  let totalCond=0, totalUnites=0, totalCout=0;
+  a.items.forEach((it,k) => {
+    const cond = +document.getElementById('eaC'+k)?.value||0;
+    const prix = +document.getElementById('eaP'+k)?.value||0;
+    totalCond += cond;
+    totalUnites += Math.round(cond*it.unites);
+    totalCout += cond*prix;
+  });
+  const el = document.getElementById('editApproTotal');
+  if(el) el.textContent = `${totalCond} cond. / ${totalUnites} unités — Coût: ${fmt(totalCout)} FCFA`;
+}
+
+function sauvegarderEditAppro() {
+  const j = +document.getElementById('editApproIdx').value;
+  const a = S.appros[j];
+
+  // Annuler l'effet sur le stock de l'ancien appro
+  a.items.forEach(it => {
+    S.boissons[it.boissonIdx].stock -= it.unitesCond;
+  });
+
+  // Mettre à jour les infos générales
+  a.date = document.getElementById('editApproDate').value;
+  a.time = document.getElementById('editApproTime').value;
+  a.depot = document.getElementById('editApproDepot').value||'—';
+  a.numDepot = document.getElementById('editApproNumDepot').value||'—';
+  a.recept = document.getElementById('editApproRecept').value||'—';
+
+  // Mettre à jour les items
+  let totalCond=0, totalUnites=0, totalCout=0;
+  a.items.forEach((it,k) => {
+    const cond = +document.getElementById('eaC'+k)?.value||0;
+    const prix = +document.getElementById('eaP'+k)?.value||0;
+    const unitesCond = Math.round(cond*it.unites);
+    const cout = cond*prix;
+    it.cond = cond;
+    it.prixCond = prix;
+    it.unitesCond = unitesCond;
+    it.cout = cout;
+    it.valeur = unitesCond * S.boissons[it.boissonIdx].prix;
+    // Réappliquer au stock
+    S.boissons[it.boissonIdx].stock += unitesCond;
+    totalCond += cond; totalUnites += unitesCond; totalCout += cout;
+  });
+  a.totalCond = totalCond;
+  a.totalUnites = totalUnites;
+  a.totalCout = totalCout;
+
+  closeModal('modalEditAppro');
+  renderAll();
+  renderApproHistorique();
+  autoSave();
+  toast('✅ Approvisionnement mis à jour','t-green');
+}
+
+function supprimerAppro(j) {
+  if (!confirm('Supprimer cet approvisionnement ? (le stock sera déduit)')) return;
+  const a = S.appros[j];
+  // Annuler effet sur le stock
+  a.items.forEach(it => {
+    S.boissons[it.boissonIdx].stock -= it.unitesCond;
+    if (S.boissons[it.boissonIdx].stock < 0) S.boissons[it.boissonIdx].stock = 0;
+  });
+  S.appros.splice(j,1);
+  renderAll();
+  renderApproHistorique();
+  autoSave();
+  toast('🗑️ Approvisionnement supprimé','t-gold');
+}
+
+// ══════════════════════════════════════════
+// PERTES TAB
+// ══════════════════════════════════════════
+function renderPertes() {
+  const sel = document.getElementById('perteBoisson');
+  if (sel && (!sel.options.length || sel.options[0].value==='')) {
+    sel.innerHTML = '<option value="">Sélectionner...</option>'+S.boissons.map((b,i)=>`<option value="${i}">${b.emoji} ${b.nom}</option>`).join('');
+  }
+  initPerteForm();
+
+  const tbody = document.getElementById('tbodyPertes');
+  let total = 0;
+  if (!S.pertes.length) {
+    tbody.innerHTML = '<tr><td colspan="7" class="text-center dim" style="padding:16px;">Aucune perte enregistrée</td></tr>';
+  } else {
+    tbody.innerHTML = S.pertes.map((p,j)=>{
+      total += p.prix*p.qty;
+      return `<tr>
+        <td class="dim small">${p.date} ${p.time}</td>
+        <td class="cream bold">${p.emoji||''} ${p.nom}</td>
+        <td class="c">${p.qty}</td>
+        <td><span class="badge badge-low">${p.raison}</span></td>
+        <td class="dim small">${p.remarque||'—'}</td>
+        <td class="r red bold">${fmt(p.prix*p.qty)} FCFA</td>
+        <td class="c"><button class="icon-btn del" onclick="annulerPerte(${j})">↺</button></td>
+      </tr>`;
+    }).join('');
+  }
+  document.getElementById('pertesTotalVal').textContent = fmt(total)+' FCFA';
+}
+
+function initPerteForm() {
+  const now = new Date();
+  const d = document.getElementById('perteDate');
+  const t = document.getElementById('perteTime');
+  if(d && !d.value) d.value = now.toISOString().slice(0,10);
+  if(t && !t.value) t.value = hhmm(now);
+}
+
+function enregistrerPerte() {
+  const bIdx = document.getElementById('perteBoisson').value;
+  const qty = +document.getElementById('perteQty').value;
+  if (bIdx===''||!qty) { toast('⚠️ Boisson et quantité requises','t-gold'); return; }
+  const b = S.boissons[+bIdx];
+  if (qty > b.stock) { toast('⚠️ Quantité supérieure au stock','t-gold'); return; }
+  b.stock -= qty;
+  S.pertes.push({
+    id: Date.now(),
+    date: document.getElementById('perteDate').value,
+    time: document.getElementById('perteTime').value,
+    boissonIdx: +bIdx, nom:b.nom, emoji:b.emoji,
+    qty, prix:b.prix,
+    raison: document.getElementById('perteRaison').value,
+    remarque: document.getElementById('perteRemarque').value
+  });
+  document.getElementById('perteQty').value='';
+  document.getElementById('perteRemarque').value='';
+  renderPertes(); updateKPI(); autoSave();
+  toast('🗑️ Perte de '+qty+' × '+b.nom+' enregistrée','t-red');
+}
+
+function annulerPerte(j) {
+  if (!confirm('Remettre au stock ?')) return;
+  const p = S.pertes[j];
+  S.boissons[p.boissonIdx].stock += p.qty;
+  S.pertes.splice(j,1);
+  renderPertes(); updateKPI(); autoSave(); toast('↺ Perte annulée','t-gold');
+}
+
+// ══════════════════════════════════════════
+// RAPPORT TAB
+// ══════════════════════════════════════════
+function renderRapport() {
+  const vTotal = S.ventes.reduce((s,v)=>s+v.total,0);
+  const cTotal = S.commandes.reduce((s,c)=>s+c.total,0);
+  const total = vTotal+cTotal;
+  const totalQty = S.boissons.reduce((s,b)=>s+b.vendu,0);
+  const impTotal = S.ventes.filter(v=>isImpaye(v.obs)).reduce((s,v)=>s+v.total,0) + S.commandes.filter(c=>isImpaye(c.obs)&&!c.regle).reduce((s,c)=>s+c.total,0);
+  const pertesTotal = S.pertes.reduce((s,p)=>s+p.prix*p.qty,0);
+  const approCond = S.appros.reduce((s,a)=>s+a.totalCond,0);
+  const approUnites = S.appros.reduce((s,a)=>s+a.totalUnites,0);
+  const approCout = S.appros.reduce((s,a)=>s+a.totalCout,0);
+
+  document.getElementById('rapportBar').innerHTML = `
+    <div><div class="form-label">Total ventes</div><div class="gold bold big">${fmt(total)} FCFA</div></div>
+    <div style="width:1px;height:40px;background:var(--border);"></div>
+    <div><div class="form-label">Transactions</div><div class="cream bold" style="font-size:20px;">${S.ventes.length+S.commandes.length}</div></div>
+    <div style="width:1px;height:40px;background:var(--border);"></div>
+    <div><div class="form-label">Impayés</div><div class="red bold" style="font-size:20px;">${fmt(impTotal)} FCFA</div></div>
+    <div style="width:1px;height:40px;background:var(--border);"></div>
+    <div><div class="form-label">Pertes</div><div class="red bold" style="font-size:20px;">${fmt(pertesTotal)} FCFA</div></div>
+    <div style="width:1px;height:40px;background:var(--border);"></div>
+    <div><div class="form-label">Cond. achetés</div><div class="blue bold" style="font-size:20px;">${approCond}</div></div>
+    <div style="width:1px;height:40px;background:var(--border);"></div>
+    <div><div class="form-label">Unités reçues</div><div class="blue bold" style="font-size:20px;">${approUnites}</div></div>
+    <div style="width:1px;height:40px;background:var(--border);"></div>
+    <div><div class="form-label">Coût achat</div><div class="orange bold" style="font-size:20px;">${fmt(approCout)}</div></div>
+  `;
+
+  // Top ventes
+  const byBoisson = {};
+  S.boissons.forEach((b,i) => { byBoisson[i] = { nom:b.emoji+' '+b.nom, qty:b.vendu, ca:b.vendu*b.prix }; });
+  const sorted = Object.values(byBoisson).filter(x=>x.qty>0).sort((a,b)=>b.qty-a.qty);
+  const maxQ = sorted[0]?.qty||1;
+  const maxCA = sorted.reduce((m,x)=>Math.max(m,x.ca),0)||1;
+
+  document.getElementById('topQty').innerHTML = sorted.length ? sorted.slice(0,8).map(x=>`
+    <div class="rapport-row"><span class="cream" style="font-size:13px;">${x.nom}</span><span class="gold bold">${x.qty} u.</span></div>
+    <div class="progress-bar" style="margin-bottom:8px;"><div class="progress-fill" style="width:${Math.round(x.qty/maxQ*100)}%;background:var(--gold);"></div></div>
+  `).join('') : '<div class="dim small text-center" style="padding:16px;">Aucune vente</div>';
+
+  document.getElementById('topCA').innerHTML = sorted.length ? sorted.slice(0,8).sort((a,b)=>b.ca-a.ca).map(x=>`
+    <div class="rapport-row"><span class="cream" style="font-size:13px;">${x.nom}</span><span class="gold bold">${fmt(x.ca)}</span></div>
+    <div class="progress-bar" style="margin-bottom:8px;"><div class="progress-fill" style="width:${Math.round(x.ca/maxCA*100)}%;background:var(--green);"></div></div>
+  `).join('') : '<div class="dim small text-center" style="padding:16px;">Aucune vente</div>';
+
+  // Stock
+  const seuil = S.params.seuil||5;
+  document.getElementById('rapportStock').innerHTML = S.boissons.map(b=>{
+    const c = b.unites>1 ? Math.floor(b.stock/b.unites) : null;
+    const r = b.unites>1 ? b.stock%b.unites : b.stock;
+    const cls = b.stock<=0?'red':b.stock<=seuil?'orange':'green';
+    const detail = c!==null?`${c} ${b.type.toLowerCase()}(s) + ${r} btl`:`${b.stock} unités`;
+    return `<div class="rapport-row"><span class="cream">${b.emoji} ${b.nom}</span><span class="${cls} bold small">${b.stock} — ${detail}</span></div>`;
+  }).join('');
+
+  // Rapport appros
+  document.getElementById('rapportAppro').innerHTML = S.appros.length ?
+    S.appros.map(a=>`<div class="rapport-row"><span class="blue">${a.date} — ${a.depot}</span><span class="orange bold">${a.totalCond} cond. / ${fmt(a.totalCout)} FCFA</span></div>`).join('')
+    : '<div class="dim small text-center" style="padding:12px;">Aucun appro</div>';
+
+  // Pertes
+  document.getElementById('rapportPertes').innerHTML = S.pertes.length ?
+    S.pertes.map(p=>`<div class="rapport-row"><span class="cream">${p.emoji||''} ${p.nom} ×${p.qty}</span><span><span class="badge badge-low">${p.raison}</span> <span class="red bold">${fmt(p.prix*p.qty)} FCFA</span></span></div>`).join('')
+    : '<div class="dim small text-center" style="padding:12px;">Aucune perte</div>';
+}
+
+// ══════════════════════════════════════════
+// HISTORIQUE TAB
+// ══════════════════════════════════════════
+function renderHistorique() {
+  const search = (document.getElementById('searchHist')?.value||'').toLowerCase();
+  const div = document.getElementById('historiqueList');
+  if (!div) return;
+  const filtered = S.historique.filter(h => !search || h.date.toLowerCase().includes(search));
+  if (!filtered.length) {
+    div.innerHTML = '<div class="dim small text-center" style="padding:24px;">Aucun historique disponible</div>';
+    return;
+  }
+  div.innerHTML = filtered.map((h,j) => `
+    <div class="hist-item">
+      <div class="hist-head" onclick="toggleHist(${j})">
+        <div class="flex">
+          <span class="badge badge-blue">${h.date}</span>
+          <span class="cream bold">${fmt(h.totalVentes)} FCFA</span>
+          <span class="dim small">${h.totalQty} unités vendues</span>
+        </div>
+        <div class="flex">
+          <span class="dim small">${h.commandes?.length||0} commandes / ${h.ventes?.length||0} ventes</span>
+          <button class="icon-btn del" onclick="supprimerHist(${j});event.stopPropagation()">🗑️</button>
+        </div>
+      </div>
+      <div class="hist-body" id="histBody${j}">
+        <div class="form-row form-row-2">
+          <div>
+            <div class="form-label mb8">Ventes par boisson</div>
+            ${(h.boissons||[]).filter(b=>b.vendu>0).map(b=>`<div class="rapport-row"><span>${b.emoji||''} ${b.nom}</span><span class="gold">${b.vendu} u. — ${fmt(b.vendu*b.prix)}</span></div>`).join('')||'<div class="dim small">Aucune vente</div>'}
+          </div>
+          <div>
+            <div class="form-label mb8">Stock départ → fin</div>
+            ${(h.boissons||[]).map(b=>`<div class="rapport-row"><span>${b.nom}</span><span class="dim small">${b.stockDepart||0} → ${b.stock} btl</span></div>`).join('')}
+          </div>
+        </div>
+        ${h.appros?.length?`<hr class="divider"><div class="form-label">Approvisionnements</div>${h.appros.map(a=>`<div class="rapport-row"><span class="blue">${a.depot} — ${a.date}</span><span class="orange">${a.totalCond} cond. / ${fmt(a.totalCout)} FCFA</span></div>`).join('')}`:''}
+        ${h.pertes?.length?`<hr class="divider"><div class="form-label">Pertes</div>${h.pertes.map(p=>`<div class="rapport-row"><span>${p.nom} ×${p.qty}</span><span class="red">${fmt(p.prix*p.qty)} FCFA — ${p.raison}</span></div>`).join('')}`:''}
+      </div>
+    </div>
+  `).join('');
+}
+
+function toggleHist(j) {
+  const el = document.getElementById('histBody'+j);
+  if (el) el.classList.toggle('open');
+}
+
+function supprimerHist(j) {
+  if (!confirm('Supprimer cette journée de l\'historique ?')) return;
+  S.historique.splice(j,1);
+  renderHistorique(); autoSave(); toast('🗑️ Journée supprimée','t-gold');
+}
+
+// ══════════════════════════════════════════
+// PARAMÈTRES TAB
+// ══════════════════════════════════════════
+function renderParamBoissons() {
+  const search = (document.getElementById('searchParams')?.value||'').toLowerCase();
+  const div = document.getElementById('paramsBoissons');
+  if (!div) return;
+  // On travaille avec les vrais index dans S.boissons
+  div.innerHTML = S.boissons.map((b,i)=>{
+    if (search && !b.nom.toLowerCase().includes(search) && !b.emoji.includes(search)) return '';
+    return `
+    <div style="display:flex;align-items:center;gap:10px;padding:10px 12px;background:var(--bg3);border:1px solid var(--border);border-radius:10px;margin-bottom:6px;">
+      <span style="font-size:18px;">${b.emoji}</span>
+      <div style="flex:1;">
+        <div class="cream bold">${b.nom}</div>
+        <div class="dim small">${b.type} ×${b.unites} — ${fmt(b.prix)}/u — Cond: ${fmt(b.prixCond)}</div>
+      </div>
+      <div class="${b.stock<=(S.params.seuil||5)?'orange':'green'} bold">${b.stock} btl</div>
+      <button class="icon-btn edit" onclick="ouvrirEdit(${i})">✏️</button>
+      <button class="icon-btn del" onclick="supprimerBoisson(${i})">🗑️</button>
+    </div>`;
+  }).join('');
+}
+
+function sauvegarderParams() {
+  S.params.nom = document.getElementById('paramNom').value||'Ma Buvette';
+  S.params.responsable = document.getElementById('paramResponsable').value||'';
+  S.params.seuil = +document.getElementById('paramSeuil').value||5;
+  const newCode = document.getElementById('paramCode').value;
+  if (newCode && newCode.length >= 4) {
+    S.params.codeSecret = newCode;
+    document.getElementById('paramCode').value = '';
+    toast('🔑 Code secret mis à jour','t-green');
+  }
+  updateDate(); renderAll(); autoSave();
+  toast('💾 Paramètres sauvegardés','t-green');
+}
+
+function ajouterBoisson() {
+  const nom = document.getElementById('newNom').value.trim();
+  const prix = +document.getElementById('newPrix').value;
+  if (!nom||!prix) { toast('⚠️ Nom et prix requis','t-gold'); return; }
+  S.boissons.push({
+    emoji: document.getElementById('newEmoji').value||'🍺',
+    nom, prix,
+    prixCond: +document.getElementById('newPrixCond').value||0,
+    type: document.getElementById('newType').value,
+    unites: +document.getElementById('newUnites').value||1,
+    stock: +document.getElementById('newStock').value||0,
+    vendu: 0
+  });
+  ['newNom','newPrix','newPrixCond','newStock'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
+  renderAll(); autoSave(); toast('✅ Boisson ajoutée','t-green');
+}
+
+function ouvrirEdit(i) {
+  const b = S.boissons[i];
+  document.getElementById('editIdx').value = i;
+  document.getElementById('editEmoji').value = b.emoji;
+  document.getElementById('editNom').value = b.nom;
+  document.getElementById('editPrix').value = b.prix;
+  document.getElementById('editStock').value = b.stock;
+  document.getElementById('editType').value = b.type;
+  document.getElementById('editUnites').value = b.unites;
+  document.getElementById('editPrixCond').value = b.prixCond||0;
+  openModal('modalEdit');
+}
+
+function sauvegarderEdit() {
+  const i = +document.getElementById('editIdx').value;
+  S.boissons[i] = {
+    ...S.boissons[i],
+    emoji: document.getElementById('editEmoji').value||'🍺',
+    nom: document.getElementById('editNom').value,
+    prix: +document.getElementById('editPrix').value,
+    stock: +document.getElementById('editStock').value,
+    type: document.getElementById('editType').value,
+    unites: +document.getElementById('editUnites').value,
+    prixCond: +document.getElementById('editPrixCond').value||0,
+  };
+  closeModal('modalEdit');
+  renderAll(); autoSave(); toast('✅ Boisson mise à jour','t-green');
+}
+
+function supprimerBoisson(i) {
+  if (!confirm(`Supprimer "${S.boissons[i].nom}" ?`)) return;
+  S.boissons.splice(i,1);
+  renderAll(); autoSave(); toast('🗑️ Boisson supprimée','t-gold');
+}
+
+// ══════════════════════════════════════════
+// NOUVEAU JOUR
+// ══════════════════════════════════════════
+function ouvrirNouveauJour() { openModal('modalNouveauJour'); }
+
+function confirmerNouveauJour() {
+  const now = new Date();
+  const vTotal = S.ventes.reduce((s,v)=>s+v.total,0) + S.commandes.reduce((s,c)=>s+c.total,0);
+  const vQty = S.boissons.reduce((s,b)=>s+b.vendu,0);
+  const archive = {
+    date: now.toLocaleDateString('fr-FR'),
+    totalVentes: vTotal,
+    totalQty: vQty,
+    boissons: S.boissons.map(b=>({...b, stockDepart:b.stock+b.vendu})),
+    ventes: [...S.ventes],
+    commandes: [...S.commandes],
+    appros: [...S.appros],
+    pertes: [...S.pertes],
+  };
+  if (vQty>0||S.appros.length||S.pertes.length) {
+    S.historique.unshift(archive);
+    if (S.historique.length>60) S.historique.pop();
+  }
+  // Reset journée
+  S.boissons.forEach(b => { b.vendu = 0; });
+  S.ventes = [];
+  S.commandes = [];
+  S.appros = [];
+  S.pertes = [];
+  closeModal('modalNouveauJour');
+  renderAll();
+  autoSave();
+  toast('📅 Nouvelle journée démarrée !','t-green');
+}
+
+// ══════════════════════════════════════════
+// SAVE / EXPORT / IMPORT
+// ══════════════════════════════════════════
+function autoSave() {
+  localStorage.setItem('buvette_v3', JSON.stringify(S));
+}
+
+function sauvegarder() {
+  autoSave();
+  toast('💾 Données sauvegardées','t-green');
+}
+
+function exportData() {
+  const blob = new Blob([JSON.stringify(S,null,2)],{type:'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'buvette_'+new Date().toISOString().slice(0,10)+'.json';
+  a.click();
+  toast('📥 Fichier exporté','t-green');
+}
+
+function importData() { document.getElementById('importInput').click(); }
+
+function handleImport(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = (ev) => {
+    try {
+      const data = JSON.parse(ev.target.result);
+      if (!data.boissons) throw new Error('Format invalide');
+      S = data;
+      renderAll(); autoSave();
+      toast('✅ Données importées avec succès','t-green');
+    } catch(err) { toast('❌ Fichier invalide','t-red'); }
+  };
+  reader.readAsText(file);
+  e.target.value = '';
+}
+
+// ══════════════════════════════════════════
+// TOAST
+// ══════════════════════════════════════════
+let toastTimer;
+function toast(msg, cls='t-green') {
+  const el = document.getElementById('toast');
+  const icon = document.getElementById('toastIcon');
+  const msgEl = document.getElementById('toastMsg');
+  el.className = 'toast '+cls+' show';
+  icon.textContent = cls==='t-green'?'✅':cls==='t-red'?'❌':'⚡';
+  msgEl.textContent = msg;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=>el.classList.remove('show'),3000);
+}
+
+// ══════════════════════════════════════════
+// UTILS
+// ══════════════════════════════════════════
+function fmt(n) { return (+n||0).toLocaleString('fr-FR'); }
+function hhmm(d) { return d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}); }
+
+// ══════════════════════════════════════════
+// LOGIN
+// ══════════════════════════════════════════
+function seConnecter() {
+  const nom = document.getElementById('loginNom').value.trim();
+  const code = document.getElementById('loginCode').value;
+  const codeAttendu = S.params.codeSecret || '1234';
+
+  if (code !== codeAttendu) {
+    document.getElementById('loginError').style.display = 'block';
+    document.getElementById('loginCode').value = '';
+    document.getElementById('loginCode').focus();
+    return;
+  }
+
+  if (nom) {
+    S.params.nom = nom;
+    autoSave();
+  }
+
+  document.getElementById('loginScreen').style.display = 'none';
+  updateDate();
+}
+
+function seDeconnecter() {
+  document.getElementById('loginScreen').style.display = 'flex';
+  document.getElementById('loginCode').value = '';
+  document.getElementById('loginNom').value = S.params.nom || '';
+}
+
+// ══════════════════════════════════════════
+// REÇU / CAISSE
+// ══════════════════════════════════════════
+let recuNumero = 1;
+
+function afficherRecu(type, id) {
+  const now = new Date();
+  const dateStr = now.toLocaleDateString('fr-FR');
+  const timeStr = hhmm(now);
+  const num = 'REC-' + String(recuNumero++).padStart(4,'0');
+  const nomBuvette = S.params.nom || 'Ma Buvette';
+  const responsable = S.params.responsable || '—';
+
+  let items = [], total = 0, client = '—', obs = '';
+
+  if (type === 'cmd') {
+    const cmd = S.commandes.find(c => c.id === id);
+    if (!cmd) return;
+    items = cmd.items;
+    total = cmd.total;
+    client = cmd.client;
+    obs = cmd.obs;
+  } else {
+    const v = S.ventes[id];
+    if (!v) return;
+    items = [{ nom: v.nom, emoji: v.emoji||'🍺', qty: v.qty, prix: v.prix, total: v.total }];
+    total = v.total;
+    obs = v.obs;
+  }
+
+  const itemsHTML = items.map(it => `
+    <div class="receipt-item">
+      <div><span class="receipt-item-name">${it.emoji||'🍺'} ${it.nom}</span><span class="receipt-item-qty">×${it.qty}</span></div>
+      <span class="receipt-item-price">${fmt(it.total)} FCFA</span>
+    </div>
+  `).join('');
+
+  document.getElementById('receiptContent').innerHTML = `
+    <div class="receipt-header">
+      <div class="receipt-logo">🍺</div>
+      <div class="receipt-buvette-name">${nomBuvette.toUpperCase()}</div>
+      <div class="receipt-sub">REÇU DE VENTE</div>
+    </div>
+    <div class="receipt-body">
+      <div class="receipt-info">
+        <span>📅 ${dateStr} à ${timeStr}</span>
+        <span>👤 ${client}</span>
+      </div>
+      <div class="receipt-num">${num}</div>
+      <div class="receipt-items">${itemsHTML}</div>
+      <div class="receipt-total">
+        <span class="receipt-total-label">TOTAL À PAYER</span>
+        <span class="receipt-total-amount">${fmt(total)} FCFA</span>
+      </div>
+      ${obs ? `<div class="receipt-obs">📝 ${obs}</div>` : ''}
+    </div>
+    <div class="receipt-footer">
+      <div class="receipt-footer-text">Merci pour votre confiance !</div>
+      <div class="receipt-footer-text">— ${nomBuvette} —</div>
+      <div class="receipt-sig">Caissier(e) : ${responsable}</div>
+      <div style="margin-top:10px;font-size:11px;color:#bbb;">Signature : _______________</div>
+    </div>
+  `;
+
+  document.getElementById('receiptModal').classList.add('open');
+}
+
+function closeReceipt() {
+  document.getElementById('receiptModal').classList.remove('open');
+}
+
+function imprimerRecu() {
+  window.print();
+}
+
+// ══════════════════════════════════════════
+// LAUNCH
+// ══════════════════════════════════════════
+init();
+</script>
+</body>
+</html>
